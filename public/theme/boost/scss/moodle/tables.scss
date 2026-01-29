@@ -59,14 +59,12 @@ table {
     // Captions are excluded: a block caption inside a table forms an anonymous table box.
     .table {
         margin-bottom: 0;
-        .visually-hidden:not(caption),
-        .accesshide:not(caption) {
+        .visually-hidden:not(caption) {
             position: relative !important; /* stylelint-disable-line declaration-no-important */
             display: block;
         }
         // Stop the overflow clipping the table's top border.
-        caption.visually-hidden,
-        caption.accesshide {
+        caption.visually-hidden {
             margin-top: 0 !important; /* stylelint-disable-line declaration-no-important */
         }
     }
