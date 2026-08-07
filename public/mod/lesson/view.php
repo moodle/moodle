@@ -251,7 +251,7 @@ if ($pageid != LESSON_EOL) {
         echo $lessonoutput->ongoing_score($lesson);
     }
     if ($lesson->displayleft) {
-        echo '<a name="maincontent" id="maincontent" title="' . get_string('anchortitle', 'lesson') . '"></a>';
+        echo $OUTPUT->skip_link_target('lessoncontent');
     }
     echo $lessoncontent;
     echo $lessonoutput->progress_bar($lesson);
@@ -270,6 +270,9 @@ if ($pageid != LESSON_EOL) {
     echo $lessonoutput->header($lesson, $cm, $currenttab, $extraeditbuttons, $lessonpageid, get_string("congratulations", "lesson"));
     $editbuttons->set_currentpage($lessonpageid);
     echo $lessonoutput->render($editbuttons);
+    if ($lesson->displayleft) {
+        echo $OUTPUT->skip_link_target('lessoncontent');
+    }
     echo $lessoncontent;
     echo $lessonoutput->footer();
 }
