@@ -84,3 +84,8 @@ located in lib/phpspreadsheet/vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet
          return realpath(dirname($temp));
      }
   This hack is needed because it can not be guaranteed that sysGetTempDir() works everywhere.
+
+ * A security fix has been hand-applied on top of the vendored version (see
+   MDL-89594), rejecting stream-wrapper paths (e.g. phar://) in:
+   - PhpSpreadsheet/Shared/File.php (assertFile(), testFileNoThrow())
+   - PhpSpreadsheet/Worksheet/Drawing.php (setPath())
