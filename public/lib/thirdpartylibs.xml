@@ -788,6 +788,7 @@ All rights reserved.</copyright>
     <copyrights>
       <copyright>2014 Michael Dowling, https://github.com/mtdowling</copyright>
     </copyrights>
+    <customised/>
   </library>
   <library>
       <location>laravel/serializable-closure</location>

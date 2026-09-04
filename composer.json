@@ -79,7 +79,6 @@
         "phpmailer/phpmailer": "6.9.3",
         "simplepie/simplepie": "1.8.1",
         "aws/aws-sdk-php": "3.369.22",
-        "mtdowling/jmespath.php": "2.8.0",
         "spatie/php-cloneable": "1.0.2",
         "lbuchs/webauthn": "2.2.0",
         "html2text/html2text": "4.3.2",
