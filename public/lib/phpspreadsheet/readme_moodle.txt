@@ -50,3 +50,11 @@ git commit
 Now verify the changes:
 
 Go to http://<your moodle root>/lib/tests/other/spreadsheettestpage.php and test the generated files
+
+Moodle customisations
+----------------------
+In addition to the sysGetTempDir() hack above, a security fix has been
+hand-applied on top of the vendored version (see MDL-89594), rejecting
+stream-wrapper paths (e.g. phar://) in:
+- PhpSpreadsheet/Shared/File.php (assertFile(), testFileNoThrow())
+- PhpSpreadsheet/Worksheet/Drawing.php (setPath())
