@@ -4,3 +4,14 @@ Update jmespath library
 1. Download the latest jmespath.php library package from https://github.com/jmespath/jmespath.php/releases
 2. Copy the src directory to lib/jmespath/src folder
 3. Copy the associated files LICENCE, README.md etc. to jmespath directory
+
+Moodle customisations
+----------------------
+This copy of the library is NOT a vanilla drop-in of an upstream release.
+A security fix has been hand-applied on top of the vendored version (see
+MDL-89609).
+
+Apply the following patches when re-importing a future release:
+- src/TreeCompiler.php: the function name written into the compiled
+  runtime string must be safely escaped rather than interpolated
+  unescaped (see MDL-89609).
