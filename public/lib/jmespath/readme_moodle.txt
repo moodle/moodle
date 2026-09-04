@@ -9,3 +9,14 @@ Update jmespath library
      - composer.json
      - LICENSE
      - README.md
+
+Moodle customisations
+----------------------
+This copy of the library is NOT a vanilla drop-in of an upstream release.
+A security fix has been hand-applied on top of the vendored version (see
+MDL-89609).
+
+Apply the following patches when re-importing a future release:
+- src/TreeCompiler.php: the function name written into the compiled
+  runtime string must be safely escaped rather than interpolated
+  unescaped (see MDL-89609).
