@@ -7,6 +7,7 @@ use DOMDocument;
 use DOMElement;
 use DOMNode;
 use DOMText;
+use PhpOffice\PhpSpreadsheet\Cell\AddressRange;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Helper\Dimension as HelperDimension;
@@ -193,6 +194,10 @@ class Ods extends BaseReader
                     if ($xml->name == 'table:table-row' && $xml->nodeType == XMLReader::ELEMENT) {
                         $rowspan = $xml->getAttribute('table:number-rows-repeated');
                         $rowspan = empty($rowspan) ? 1 : (int) $rowspan;
+                        self::checkRowsRepeated(
+                            $tmpInfo['totalRows'],
+                            $rowspan
+                        );
                         $tmpInfo['totalRows'] += $rowspan;
                         $tmpInfo['totalColumns'] = max($tmpInfo['totalColumns'], $currCells);
                         $currCells = 0;
@@ -201,13 +206,24 @@ class Ods extends BaseReader
                         do {
                             $doread = true;
                             if ($xml->name == 'table:table-cell' && $xml->nodeType == XMLReader::ELEMENT) {
+                                $mergeSize = $xml->getAttribute('table:number-columns-repeated');
+                                $mergeSize = empty($mergeSize) ? 1 : (int) $mergeSize;
+                                self::checkColumnsRepeatedInt(
+                                    $currCells,
+                                    $mergeSize
+                                );
+                                $currCells += (int) $mergeSize;
                                 if (!$xml->isEmptyElement) {
-                                    ++$currCells;
                                     $xml->next();
                                     $doread = false;
                                 }
                             } elseif ($xml->name == 'table:covered-table-cell' && $xml->nodeType == XMLReader::ELEMENT) {
                                 $mergeSize = $xml->getAttribute('table:number-columns-repeated');
+                                $mergeSize = empty($mergeSize) ? 1 : (int) $mergeSize;
+                                self::checkColumnsRepeatedInt(
+                                    $currCells,
+                                    $mergeSize
+                                );
                                 $currCells += (int) $mergeSize;
                             }
                             if ($doread) {
@@ -564,6 +580,7 @@ class Ods extends BaseReader
         } else {
             $rowRepeats = 1;
         }
+        self::checkRowsRepeated($rowID, $rowRepeats);
 
         $columnID = 'A';
         /** @var DOMElement|DOMText $cellData */
@@ -577,6 +594,7 @@ class Ods extends BaseReader
                 } else {
                     $colRepeats = 1;
                 }
+                self::checkColumnsRepeated($columnID, $colRepeats);
 
                 for ($i = 0; $i < $colRepeats; ++$i) {
                     StringHelper::stringIncrement($columnID);
@@ -766,6 +784,7 @@ class Ods extends BaseReader
             } else {
                 $colRepeats = 1;
             }
+            self::checkColumnsRepeated($columnID, $colRepeats);
 
             if ($type !== null) { // @phpstan-ignore-line
                 for ($i = 0; $i < $colRepeats; ++$i) {
@@ -926,15 +945,17 @@ class Ods extends BaseReader
         Spreadsheet $spreadsheet
     ): void {
         if ($childNode->hasAttributeNS($tableNs, 'number-columns-repeated')) {
-            $rowRepeats = (int) $childNode->getAttributeNS($tableNs, 'number-columns-repeated');
+            $colRepeats = (int) $childNode->getAttributeNS($tableNs, 'number-columns-repeated');
         } else {
-            $rowRepeats = 1;
+            $colRepeats = 1;
         }
+        // called routine expects index to be 1 less than it is
+        self::checkColumnsRepeatedInt($tableColumnIndex - 1, $colRepeats);
         $tableStyleName = $childNode->getAttributeNS($tableNs, 'style-name');
         if (isset($columnWidths[$tableStyleName])) {
             $columnWidth = new HelperDimension($columnWidths[$tableStyleName]);
             $tableColumnString = Coordinate::stringFromColumnIndex($tableColumnIndex);
-            for ($rowRepeats2 = $rowRepeats; $rowRepeats2 > 0; --$rowRepeats2) {
+            for ($colRepeats2 = $colRepeats; $colRepeats2 > 0; --$colRepeats2) {
                 /** @var string $tableColumnString */
                 $spreadsheet->getActiveSheet()
                     ->getColumnDimension($tableColumnString)
@@ -942,7 +963,7 @@ class Ods extends BaseReader
                 StringHelper::stringIncrement($tableColumnString);
             }
         }
-        $tableColumnIndex += $rowRepeats;
+        $tableColumnIndex += $colRepeats;
     }
 
     private function processSettings(ZipArchive $zip, Spreadsheet $spreadsheet): void
@@ -1095,6 +1116,30 @@ class Ods extends BaseReader
                 $cellRange = $columnID . $rowID . ':' . $columnTo . $rowTo;
                 $spreadsheet->getActiveSheet()->mergeCells($cellRange, Worksheet::MERGE_CELL_CONTENT_HIDE);
             }
+        }
+    }
+
+    private static function checkRowsRepeated(int $rowID, int $rowRepeats): void
+    {
+        if ($rowRepeats < 1 || $rowID + $rowRepeats - 1 > AddressRange::MAX_ROW) {
+            throw new Exception("Invalid number-rows-repeated $rowRepeats following row $rowID");
+        }
+    }
+
+    private static function checkColumnsRepeated(string $colID, int $colRepeats): void
+    {
+        $colIndex = Coordinate::columnIndexFromString($colID);
+        if ($colRepeats < 1 || $colIndex + $colRepeats - 1 > AddressRange::MAX_COLUMN_INT) {
+            throw new Exception("Invalid number-columns-repeated $colRepeats following column $colID");
+        }
+    }
+
+    private static function checkColumnsRepeatedInt(int $colIndex, int $colRepeats): void
+    {
+        // We don't have column string at this point,
+        //    and colIndex is actually 1 less than it should be.
+        if ($colRepeats < 1 || $colIndex + $colRepeats > AddressRange::MAX_COLUMN_INT) {
+            throw new Exception("Invalid number-columns-repeated $colRepeats following column index $colIndex");
         }
     }
 }
