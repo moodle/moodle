@@ -58,3 +58,10 @@ hand-applied on top of the vendored version (see MDL-89594), rejecting
 stream-wrapper paths (e.g. phar://) in:
 - PhpSpreadsheet/Shared/File.php (assertFile(), testFileNoThrow())
 - PhpSpreadsheet/Worksheet/Drawing.php (setPath())
+
+Further upstream fixes from PhpSpreadsheet 5.10.0 have also been hand-applied (see MDL-89594), without upgrading
+the whole library:
+- PhpSpreadsheet/Reader/Security/XmlScanner.php (toUtf8())
+- PhpSpreadsheet/Reader/Xml.php (unentity())
+- PhpSpreadsheet/Reader/Ods.php (number-rows-repeated / number-columns-repeated validation)
+- PhpSpreadsheet/Worksheet/Drawing.php (setPath(), do not follow redirects)
