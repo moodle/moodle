@@ -1,4 +1,4 @@
-name: Run tests in a Composed Moodle Setup
+name: PHPUnit (Composer install)
 
 on:
   push:
@@ -80,7 +80,7 @@ jobs:
           tools: composer
 
       - name: Checking out code from ${{ env.GITHUB_REF_SLUG }}
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           path: 'moodle'
 
