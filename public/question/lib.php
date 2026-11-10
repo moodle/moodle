@@ -95,7 +95,15 @@ function core_question_output_fragment_question_data(array $args): string {
  */
 function core_question_output_fragment_category_selector(array $args): string {
     global $OUTPUT;
-    $context = \core\context\module::instance($args['bankcmid']);
+    // The bankcmid is chosen by the caller and is independent of the fragment contextid, so
+    // resolve it, confirm it is a question bank, and require question access on its own context.
+    $bankcm = get_coursemodule_from_id('', clean_param($args['bankcmid'], PARAM_INT), 0, false, MUST_EXIST);
+    if (!question_module_uses_questions($bankcm->modname)) {
+        throw new \invalid_parameter_exception('Invalid question bank');
+    }
+    $context = \core\context\module::instance($bankcm->id);
+    $contexts = new \core_question\local\bank\question_edit_contexts($context);
+    $contexts->require_one_edit_tab_cap('questions');
     $selector = new \core_question\output\question_category_selector([$context], autocomplete: true);
     return $OUTPUT->render($selector);
 }
