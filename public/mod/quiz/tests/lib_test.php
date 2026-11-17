@@ -1664,4 +1664,92 @@ final class lib_test extends \advanced_testcase {
         $this->expectException(\required_capability_exception::class);
         core_question_output_fragment_question_data($args);
     }
+
+    /**
+     * A category from another course, passed by any route, does not reach the random question form.
+     *
+     * @param string $argname fragment arg carrying the category.
+     * @covers ::mod_quiz_output_fragment_add_random_question_form
+     * @dataProvider add_random_question_form_category_arg_provider
+     */
+    public function test_add_random_question_form_hides_other_course_questions(string $argname): void {
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $quiz = $this->create_test_quiz($generator->create_course());
+        $teacher = $generator->create_and_enrol(get_course($quiz->course), 'editingteacher');
+        $foreigncat = $this->create_question_in_other_course();
+
+        $this->setUser($teacher);
+        $html = mod_quiz_output_fragment_add_random_question_form($this->random_form_args($quiz->cmid, $argname, $foreigncat));
+        $this->assertStringNotContainsString('Other course question', $html);
+    }
+
+    /**
+     * A filter on a category the teacher can use still lists its questions, also from another bank of the course.
+     *
+     * @param bool $otherbank whether the category is in another question bank of the course.
+     * @covers ::mod_quiz_output_fragment_add_random_question_form
+     * @testWith [false]
+     *           [true]
+     */
+    public function test_add_random_question_form_allows_own_category(bool $otherbank): void {
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $quiz = $this->create_test_quiz($generator->create_course());
+        $teacher = $generator->create_and_enrol(get_course($quiz->course), 'editingteacher');
+        $bankcmid = $otherbank ? $generator->create_module('qbank', ['course' => $quiz->course])->cmid : $quiz->cmid;
+        $questiongenerator = $generator->get_plugin_generator('core_question');
+        $cat = $questiongenerator->create_question_category(['contextid' => context_module::instance($bankcmid)->id]);
+        $questiongenerator->create_question('shortanswer', null, ['category' => $cat->id, 'name' => 'Own course question']);
+
+        $this->setUser($teacher);
+        $html = mod_quiz_output_fragment_add_random_question_form(
+            $this->random_form_args($quiz->cmid, 'savedfiltercondition', $cat),
+        );
+        $this->assertStringContainsString('Own course question', $html);
+    }
+
+    /**
+     * Fragment args that can carry a question category.
+     *
+     * @return array
+     */
+    public static function add_random_question_form_category_arg_provider(): array {
+        return [
+            'savedfiltercondition' => ['savedfiltercondition'],
+            'filter' => ['filter'],
+            'cat' => ['cat'],
+        ];
+    }
+
+    /**
+     * Create a question category with one question in a new course.
+     *
+     * @return \stdClass the category.
+     */
+    private function create_question_in_other_course(): \stdClass {
+        $course = $this->getDataGenerator()->create_course();
+        $questiongenerator = $this->getDataGenerator()->get_plugin_generator('core_question');
+        $cat = $questiongenerator->create_question_category(['contextid' => \context_course::instance($course->id)->id]);
+        $questiongenerator->create_question('shortanswer', null, ['category' => $cat->id, 'name' => 'Other course question']);
+        return $cat;
+    }
+
+    /**
+     * Build random question form args that pass a category through the given arg.
+     *
+     * @param int $quizcmid quiz browsed as its own bank.
+     * @param string $argname fragment arg carrying the category.
+     * @param \stdClass $category the category.
+     * @return array
+     */
+    private function random_form_args(int $quizcmid, string $argname, \stdClass $category): array {
+        $filter = ['category' => ['jointype' => 1, 'values' => [$category->id]]];
+        $values = [
+            'savedfiltercondition' => json_encode(['filter' => $filter]),
+            'filter' => json_encode($filter),
+            'cat' => "{$category->id},{$category->contextid}",
+        ];
+        return ['bankcmid' => $quizcmid, 'quizcmid' => $quizcmid, 'addonpage' => 0, $argname => $values[$argname]];
+    }
 }
