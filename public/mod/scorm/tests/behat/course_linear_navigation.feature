@@ -54,6 +54,7 @@ Feature: Display the course linear navigation in the SCORM pages
     And I close all opened windows
     And the course linear navigation should be visible
     And I should see "SCORM2 - New window" in the "page" "region"
+    And I should not see "This SCORM package has been launched in a popup window"
 
   @javascript
   Scenario: As a student I should see the scorm linear navigation when it is set to skip view
