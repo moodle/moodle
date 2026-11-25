@@ -17,6 +17,7 @@
 namespace core\router\middleware;
 
 use core\api\token_manager;
+use core\exception\access_denied_exception;
 use core\exception\insufficient_scope_exception;
 use core\router\exception\oauth_server_exception;
 use core\router\route;
@@ -58,6 +59,8 @@ class moodle_api_authentication_middleware extends moodle_authentication_middlew
 
     #[\Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface {
+        global $CFG;
+
         // Get the Moodle Route from the request. We need this to determine if login is required for this page.
         $moodleroute = $request->getAttribute(route::class);
         if ($moodleroute) {
@@ -100,6 +103,7 @@ class moodle_api_authentication_middleware extends moodle_authentication_middlew
                 }
             }
 
+            $sessionauthenticated = isloggedin();
             $requirements = $moodleroute->get_require_login();
             if ($requirements) {
                 $courseattributename = $requirements->get_course_attribute_name();
@@ -115,6 +119,22 @@ class moodle_api_authentication_middleware extends moodle_authentication_middlew
                         $courseorid,
                         $requirements->should_autologin_guest(),
                     );
+                }
+            }
+
+            if (
+                !$authenticatedrequest
+                && $moodleroute->cookies
+                && (
+                    $sessionauthenticated
+                    || !empty($request->getCookieParams()['MoodleSession' . ($CFG->sessioncookie ?? '')])
+                )
+                && in_array(strtoupper($request->getMethod()), ['POST', 'PUT', 'PATCH', 'DELETE'], true)
+            ) {
+                $sesskey = sesskey();
+                $submittedkey = $request->getHeaderLine('X-Moodle-Sesskey');
+                if (!$sesskey || $submittedkey === '' || !hash_equals($sesskey, $submittedkey)) {
+                    throw new access_denied_exception('invalidsesskey');
                 }
             }
         }

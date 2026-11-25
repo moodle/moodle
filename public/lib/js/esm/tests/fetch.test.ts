@@ -159,6 +159,23 @@ describe('@moodle/lms/core/fetch', () => {
             expect(req.headers.get('Accept')).toBe('application/json');
         });
 
+        it.each(['POST', 'PUT', 'PATCH', 'DELETE', 'post'])('sends the session key for %s requests', async(method) => {
+            await Fetch.request('mod_example', 'change', {
+                method,
+                headers: {'x-moodle-sesskey': 'outdated'},
+            });
+
+            const req = mockFetch.mock.calls[0][0];
+            expect(req.headers.get('X-Moodle-Sesskey')).toBe('test-sesskey');
+        });
+
+        it.each(['GET', 'HEAD'])('does not send the session key for %s requests', async(method) => {
+            await Fetch.request('mod_example', 'read', {method});
+
+            const req = mockFetch.mock.calls[0][0];
+            expect(req.headers.has('X-Moodle-Sesskey')).toBe(false);
+        });
+
         it('includes cachekey in URL when > 1', async() => {
             await Fetch.request('mod_example', 'get_items', {cachekey: 42});
 

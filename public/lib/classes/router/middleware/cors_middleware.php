@@ -50,7 +50,7 @@ class cors_middleware implements MiddlewareInterface {
         $response = $response
             ->withHeader('Access-Control-Allow-Origin', '*')
             ->withHeader('Access-Control-Allow-Methods', implode(',', $methods))
-            ->withHeader('Access-Control-Allow-Headers', 'Content-Type, api_key, Authorization');
+            ->withHeader('Access-Control-Allow-Headers', 'Content-Type, api_key, Authorization, X-Moodle-Sesskey');
 
         // Only force a JSON Content-Type when the client has explicitly asked for it, or for
         // OPTIONS/HEAD requests which have no meaningful body of their own.

@@ -133,7 +133,7 @@ final class moodle_api_authentication_middleware_test extends route_testcase {
         $bearer = $this->build_bearer_token($token->get_id(), 'correctsecret');
 
         $route = new route();
-        $request = (new ServerRequest('GET', '/test'))
+        $request = (new ServerRequest('POST', '/test'))
             ->withHeader('Authorization', "Bearer {$bearer}")
             ->withAttribute(route::class, $route)
             ->withAttribute(scopeset::class, []);
@@ -179,7 +179,7 @@ final class moodle_api_authentication_middleware_test extends route_testcase {
             );
 
         $route = new route();
-        $request = (new ServerRequest('GET', '/test'))
+        $request = (new ServerRequest('POST', '/test'))
             ->withHeader('Authorization', 'Bearer sometoken')
             ->withAttribute(route::class, $route)
             ->withAttribute(scopeset::class, []);
@@ -287,6 +287,132 @@ final class moodle_api_authentication_middleware_test extends route_testcase {
 
         $response = $this->get_middleware()->process($request, $this->get_recording_handler());
 
+        $this->assertEquals(200, $response->getStatusCode());
+    }
+
+    /**
+     * An anonymous request without a session cookie does not need a session key.
+     *
+     * @param string $method The request method
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('write_method_provider')]
+    public function test_anonymous_write_without_session_cookie(string $method): void {
+        $this->resetAfterTest();
+        $this->setUser();
+        $request = (new ServerRequest($method, '/test'))
+            ->withCookieParams(['unrelated' => 'cookie'])
+            ->withAttribute(route::class, new route(cookies: true));
+
+        $handler = $this->get_recording_handler();
+        $response = $this->get_middleware()->process($request, $handler);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertNotNull($handler->capturedrequest);
+    }
+
+    /**
+     * An anonymous session sent via cookie is still protected.
+     */
+    public function test_anonymous_write_with_session_cookie_requires_sesskey(): void {
+        global $CFG;
+
+        $this->resetAfterTest();
+        $this->setUser();
+        $CFG->sessioncookie = '_test';
+        $request = (new ServerRequest('POST', '/test'))
+            ->withCookieParams(['MoodleSession' . ($CFG->sessioncookie ?? '') => 'session-id'])
+            ->withAttribute(route::class, new route(cookies: true));
+
+        $this->expectException(\core\exception\access_denied_exception::class);
+        $this->get_middleware()->process($request, $this->get_recording_handler());
+    }
+
+    /**
+     * An already logged-in guest is still protected.
+     */
+    public function test_guest_write_requires_sesskey(): void {
+        $this->resetAfterTest();
+        $this->setGuestUser();
+        $request = (new ServerRequest('POST', '/test'))
+            ->withAttribute(route::class, new route(cookies: true));
+
+        $this->expectException(\core\exception\access_denied_exception::class);
+        $this->get_middleware()->process($request, $this->get_recording_handler());
+    }
+
+    /**
+     * Write methods that require CSRF protection for session-backed requests.
+     *
+     * @return \Generator
+     */
+    public static function write_method_provider(): \Generator {
+        foreach (['POST', 'PUT', 'PATCH', 'DELETE'] as $method) {
+            yield $method => [$method];
+        }
+    }
+
+    /**
+     * Cookie-authenticated write requests must carry the current session key in a header.
+     *
+     * @param string $method The request method
+     * @param string $key The key to send: valid, invalid, missing, or query
+     * @param bool $allowed Whether the request should be allowed
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('cookie_sesskey_provider')]
+    public function test_cookie_sesskey(string $method, string $key, bool $allowed): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+
+        $request = (new ServerRequest($method, '/test'))
+            ->withAttribute(route::class, new route(cookies: true));
+        if ($key === 'valid') {
+            $request = $request->withHeader('X-Moodle-Sesskey', sesskey());
+        } else if ($key === 'invalid') {
+            $request = $request->withHeader('X-Moodle-Sesskey', 'invalid');
+        } else if ($key === 'query') {
+            $request = $request->withQueryParams(['sesskey' => sesskey()]);
+        }
+
+        $handler = $this->get_recording_handler();
+        if (!$allowed) {
+            try {
+                $this->get_middleware()->process($request, $handler);
+                $this->fail('The request should have been rejected.');
+            } catch (\core\exception\access_denied_exception $exception) {
+                $this->assertNull($handler->capturedrequest);
+            }
+        } else {
+            $response = $this->get_middleware()->process($request, $handler);
+            $this->assertEquals(200, $response->getStatusCode());
+            $this->assertNotNull($handler->capturedrequest);
+        }
+    }
+
+    /**
+     * Cases for validating session keys on cookie-supported routes.
+     *
+     * @return \Generator
+     */
+    public static function cookie_sesskey_provider(): \Generator {
+        foreach (['POST', 'PUT', 'PATCH', 'DELETE'] as $method) {
+            yield "{$method} with valid key" => [$method, 'valid', true];
+            yield "{$method} with invalid key" => [$method, 'invalid', false];
+            yield "{$method} without key" => [$method, 'missing', false];
+            yield "{$method} with query key" => [$method, 'query', false];
+        }
+        foreach (['GET', 'HEAD', 'OPTIONS'] as $method) {
+            yield "{$method} without key" => [$method, 'missing', true];
+        }
+    }
+
+    /**
+     * Routes which do not support cookies do not require a session key.
+     */
+    public function test_cookie_disabled_does_not_require_sesskey(): void {
+        $this->resetAfterTest();
+        $request = (new ServerRequest('POST', '/test'))
+            ->withAttribute(route::class, new route(cookies: false));
+        $response = $this->get_middleware()->process($request, $this->get_recording_handler());
         $this->assertEquals(200, $response->getStatusCode());
     }
 
