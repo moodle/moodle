@@ -15,6 +15,7 @@
 
 /**
  * The core/fetch module allows you to make web service requests to the Moodle API.
+ * State-changing requests include the session key in the X-Moodle-Sesskey header for cookie authentication.
  *
  * @module     core/fetch
  * @copyright  Andrew Lyons <andrew@nicols.co.uk>
@@ -328,6 +329,10 @@ export default class Fetch {
                 'pageparent': Cfg.traceId || '',
             },
         };
+
+        if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method.toUpperCase())) {
+            options.headers['X-Moodle-Sesskey'] = Cfg.sesskey;
+        }
 
         Object.entries(params).forEach(([key, value]) => {
             url.searchParams.append(key, value);

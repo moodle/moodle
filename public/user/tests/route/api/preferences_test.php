@@ -91,6 +91,7 @@ final class preferences_test extends route_testcase {
         $response = $this->process_api_request(
             'POST',
             '/current/preferences',
+            headers: ['X-Moodle-Sesskey' => sesskey()],
             body: Utils::streamFor(json_encode([
                 'preferences' => [
                     'filemanager_recentviewmode' => 2,
@@ -125,6 +126,7 @@ final class preferences_test extends route_testcase {
         $response = $this->process_api_request(
             'POST',
             '/current/preferences',
+            headers: ['X-Moodle-Sesskey' => sesskey()],
             body: Utils::streamFor(json_encode([
                 'preferences' => [
                     'filemanager_recentviewmode' => 4,
@@ -150,6 +152,7 @@ final class preferences_test extends route_testcase {
         $response = $this->process_api_request(
             'POST',
             '/current/preferences',
+            headers: ['X-Moodle-Sesskey' => sesskey()],
             body: Utils::streamFor(json_encode([
                 'preferences' => [
                     'auth_forcepasswordchange' => 4,
@@ -170,6 +173,7 @@ final class preferences_test extends route_testcase {
         $response = $this->process_api_request(
             'POST',
             '/current/preferences/filemanager_recentviewmode',
+            headers: ['X-Moodle-Sesskey' => sesskey()],
             body: Utils::streamFor(json_encode([
                 'value' => 2,
             ])),
@@ -199,6 +203,7 @@ final class preferences_test extends route_testcase {
         $response = $this->process_api_request(
             'POST',
             '/current/preferences/filemanager_recentviewmode',
+            headers: ['X-Moodle-Sesskey' => sesskey()],
             body: Utils::streamFor(json_encode([
                 'value' => 4,
             ])),
@@ -222,6 +227,7 @@ final class preferences_test extends route_testcase {
         $response = $this->process_api_request(
             'POST',
             '/current/preferences/what_a_fake',
+            headers: ['X-Moodle-Sesskey' => sesskey()],
             body: Utils::streamFor(json_encode([
                 'value' => 4,
             ])),
@@ -245,6 +251,7 @@ final class preferences_test extends route_testcase {
         $response = $this->process_api_request(
             'POST',
             '/current/preferences/auth_forcepasswordchange',
+            headers: ['X-Moodle-Sesskey' => sesskey()],
             body: Utils::streamFor(json_encode([
                 'value' => 4,
             ])),
@@ -275,6 +282,7 @@ final class preferences_test extends route_testcase {
         $response = $this->process_api_request(
             'POST',
             "/{$user->id}/preferences/filemanager_recentviewmode",
+            headers: ['X-Moodle-Sesskey' => sesskey()],
             body: Utils::streamFor(json_encode([
                 'value' => 4,
             ])),
@@ -285,6 +293,7 @@ final class preferences_test extends route_testcase {
         $response = $this->process_api_request(
             'POST',
             "/{$user->id}/preferences",
+            headers: ['X-Moodle-Sesskey' => sesskey()],
             body: Utils::streamFor(json_encode([
                 'preferences' => [
                     'filemanager_recentviewmode' => 2,
@@ -292,5 +301,26 @@ final class preferences_test extends route_testcase {
             ])),
         );
         $this->assert_access_denied_response($response);
+    }
+
+    /**
+     * A cookie-authenticated write requires a valid session key.
+     */
+    public function test_preference_set_requires_sesskey(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $this->add_class_routes_to_route_loader(preferences::class);
+        set_user_preference('filemanager_recentviewmode', 1);
+
+        foreach ([[], ['X-Moodle-Sesskey' => 'invalid']] as $headers) {
+            $response = $this->process_api_request(
+                'POST',
+                '/current/preferences/filemanager_recentviewmode',
+                headers: $headers,
+                body: Utils::streamFor(json_encode(['value' => 2])),
+            );
+            $this->assert_access_denied_response($response);
+            $this->assertEquals(1, get_user_preferences('filemanager_recentviewmode'));
+        }
     }
 }
