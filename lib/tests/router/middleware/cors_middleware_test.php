@@ -57,6 +57,7 @@ final class cors_middleware_test extends route_testcase {
         $this->assertStringContainsString('Content-Type', $allowedheaders);
         $this->assertStringContainsString('api_key', $allowedheaders);
         $this->assertStringContainsString('Authorization', $allowedheaders);
+        $this->assertStringContainsString('X-Moodle-Sesskey', $allowedheaders);
     }
 
     /**

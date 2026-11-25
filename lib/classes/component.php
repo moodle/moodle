@@ -542,6 +542,7 @@ class component {
             \core\exception\moodle_exception::class,
             \core\output\bootstrap_renderer::class,
             \core_cache\cache::class,
+            \core\router\middleware\moodle_api_authentication_middleware::class,
         ];
         foreach ($keyclasses as $classname) {
             if (!array_key_exists($classname, $cache['classmap'])) {

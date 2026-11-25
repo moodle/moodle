@@ -19,6 +19,7 @@ namespace core;
 use core\output\routed_error_handler;
 use core\router\middleware\cors_middleware;
 use core\router\middleware\error_handling_middleware;
+use core\router\middleware\moodle_api_authentication_middleware;
 use core\router\middleware\moodle_bootstrap_middleware;
 use core\router\middleware\moodle_route_attribute_middleware;
 use core\router\middleware\uri_normalisation_middleware;
@@ -220,6 +221,7 @@ class router {
      */
     protected function configure_api_route(RouteGroupInterface $group): void {
         $group
+            ->add(di::get(moodle_api_authentication_middleware::class))
             ->add(di::get(error_handling_middleware::class))
             // Add a Middleware to set the CORS headers for all REST Responses.
             ->add(di::get(cors_middleware::class))
