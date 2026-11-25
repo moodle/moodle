@@ -47,4 +47,14 @@ class route_on_method_only {
     public function method_with_route(): Response {
         return new Response(200, [], 'test2');
     }
+
+    /**
+     * An anonymous write route.
+     *
+     * @return Response
+     */
+    #[route(path: '/anonymous-write', method: 'POST')]
+    public function anonymous_write(): Response {
+        return new Response(200);
+    }
 }

@@ -15,6 +15,7 @@ var __name = (target, value) => __defProp(target, "name", { value, configurable:
  * The batcher can be executed manually by calling the {@link Fetch#execute} method.
  *
  * Note: In cases where the batcher is executed with a single request the batch endpoint is _not_ used.
+ * State-changing requests include the session key in the X-Moodle-Sesskey header for cookie authentication.
  *
  * A helper method, {@link Fetch.getBatcher}, exists to fetch a singleton instance of the class.
  * This singleton is configured to automatically execute batch requests.
@@ -530,6 +531,11 @@ class Fetch {
       },
       signal: getGlobalAbortSignal()
     };
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(method.toUpperCase())) {
+      const requestHeaders = new Headers(options.headers);
+      requestHeaders.set("X-Moodle-Sesskey", config.sesskey);
+      options.headers = Object.fromEntries(requestHeaders.entries());
+    }
     for (const [key, value] of Object.entries(params)) {
       url.searchParams.append(key, value);
     }

@@ -1,0 +1,12 @@
+issueNumber: MDL-90728
+notes:
+  core:
+    - message: >-
+        Cookie-authenticated REST API POST, PUT, PATCH and DELETE requests must
+        include the current session key in the X-Moodle-Sesskey header. Missing
+        or invalid keys receive HTTP 403. Each state-changing subrequest in a
+        batch must include its own header. The @moodle/lms/core/fetch module
+        supplies this header automatically. API key and OAuth2 authentication do
+        not require it. Anonymous requests without a session cookie do not
+        require a session key.
+      type: changed

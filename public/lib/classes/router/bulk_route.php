@@ -97,6 +97,9 @@ class bulk_route {
             // Ensure that we clean up before handling each sub-request.
             $this->reset_environment();
 
+            // Subrequests share the outer request's session, not a cookie supplied in a multipart part.
+            $childrequest = $childrequest->withCookieParams($request->getCookieParams());
+
             // Pass each sub-request through the Router.
             $requestresponse = $this->router->handle_request($childrequest);
             $requestresponse = $requestresponse->withHeader('Content-ID', $childrequest->getHeaderLine('Content-ID'));

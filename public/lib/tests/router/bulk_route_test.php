@@ -185,6 +185,101 @@ final class bulk_route_test extends route_testcase {
     }
 
     /**
+     * Each cookie-authenticated write in a batch must provide its own session key.
+     */
+    public function test_batch_cookie_writes_require_sesskey(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $this->add_class_routes_to_route_loader(\core_user\route\api\preferences::class);
+        set_user_preference('filemanager_recentviewmode', 1);
+        $key = sesskey();
+        $app = $this->get_app();
+
+        $request = $this->create_request(
+            'POST',
+            '',
+            headers: [
+                'Content-Type' => 'multipart/mixed; boundary=boundary',
+                'X-Moodle-Sesskey' => $key,
+            ],
+            prefix: route_loader_interface::ROUTE_BATCH_API,
+        );
+        $path = $this->get_basepath() . route_loader_interface::ROUTE_GROUP_API
+            . '/current/preferences/filemanager_recentviewmode';
+        foreach ([null, $key] as $index => $submittedkey) {
+            $request->getBody()->write("--boundary\r\nContent-Type: application/http\r\n\r\n");
+            $request->getBody()->write("POST {$path}\r\nContent-Type: application/json\r\nContent-ID: {$index}\r\n");
+            if ($submittedkey !== null) {
+                $request->getBody()->write("X-Moodle-Sesskey: {$submittedkey}\r\n");
+            }
+            $request->getBody()->write("\r\n" . json_encode(['value' => 2]) . "\r\n");
+        }
+        $request->getBody()->write("--boundary--\r\n");
+
+        $response = $app->handle($request);
+        $this->assert_valid_response($response);
+        $boundary = bulk_route::get_boundary_from_contenttype($response->getHeaderLine('Content-Type'));
+        $parts = explode("--{$boundary}\r\n", (string) $response->getBody());
+        $this->assertEquals(403, self::get_response_from_part($parts[1])->getStatusCode());
+        $this->assertEquals(200, self::get_response_from_part($parts[2])->getStatusCode());
+        $this->assertEquals(2, get_user_preferences('filemanager_recentviewmode'));
+    }
+
+    /**
+     * Batch subrequests use the outer request's cookie context.
+     *
+     * @param bool $outercookie Whether the outer request carries a session cookie
+     * @param bool $validkey Whether the subrequest carries a valid session key
+     * @param int $expectedstatus The expected subresponse status
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('batch_anonymous_cookie_provider')]
+    public function test_batch_anonymous_cookie_context(bool $outercookie, bool $validkey, int $expectedstatus): void {
+        global $CFG;
+
+        $this->resetAfterTest();
+        $this->setUser();
+        $CFG->sessioncookie = '_test';
+        self::load_fixture('core', 'router/route_on_method_only.php');
+        $this->add_route_to_route_loader(
+            \core\fixtures\route_on_method_only::class,
+            'anonymous_write',
+            route_loader_interface::ROUTE_GROUP_API,
+        );
+        $app = $this->get_app();
+        $request = $this->create_request(
+            'POST',
+            '',
+            headers: ['Content-Type' => 'multipart/mixed; boundary=boundary'],
+            cookies: $outercookie ? ['MoodleSession' . ($CFG->sessioncookie ?? '') => 'session-id'] : [],
+            prefix: route_loader_interface::ROUTE_BATCH_API,
+        );
+        $path = $this->get_basepath() . route_loader_interface::ROUTE_GROUP_API . '/anonymous-write';
+        $request->getBody()->write("--boundary\r\nContent-Type: application/http\r\n\r\n");
+        $request->getBody()->write("POST {$path}\r\nContent-ID: 1\r\nCookie: MoodleSession=spoofed\r\n");
+        if ($validkey) {
+            $request->getBody()->write('X-Moodle-Sesskey: ' . sesskey() . "\r\n");
+        }
+        $request->getBody()->write("\r\n--boundary--\r\n");
+
+        $response = $app->handle($request);
+        $this->assert_valid_response($response);
+        $boundary = bulk_route::get_boundary_from_contenttype($response->getHeaderLine('Content-Type'));
+        $parts = explode("--{$boundary}\r\n", (string) $response->getBody());
+        $this->assertEquals($expectedstatus, self::get_response_from_part($parts[1])->getStatusCode());
+    }
+
+    /**
+     * Cases for anonymous batch requests with and without a session cookie.
+     *
+     * @return \Generator
+     */
+    public static function batch_anonymous_cookie_provider(): \Generator {
+        yield 'no cookie' => [false, false, 200];
+        yield 'cookie without key' => [true, false, 403];
+        yield 'cookie with key' => [true, true, 200];
+    }
+
+    /**
      * Ensure that a missing boundary leads to a 400 response per the spec.
      */
     public function test_boundary_missing(): void {
