@@ -42,6 +42,6 @@ class cors_middleware implements MiddlewareInterface {
             ->withHeader('Content-Disposition', 'inline')
             ->withHeader('Access-Control-Allow-Origin', '*')
             ->withHeader('Access-Control-Allow-Methods', implode(',', $methods))
-            ->withHeader('Access-Control-Allow-Headers', 'Content-Type, api_key, Authorization');
+            ->withHeader('Access-Control-Allow-Headers', 'Content-Type, api_key, Authorization, X-Moodle-Sesskey');
     }
 }
