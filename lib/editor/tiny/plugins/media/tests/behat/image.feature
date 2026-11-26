@@ -73,3 +73,14 @@ Feature: Use the TinyMCE editor to upload an image
     Then the field "Custom size" matches value "1"
     And the field "Width" matches value "102"
     And the field "Keep proportion" matches value "0"
+
+  Scenario: Image filename label displays the image source as plain text
+    Given I log in as "admin"
+    And I open my profile in edit mode
+    And I set the field "Description" to "<p><img src='#wwwroot#/pix/moodlelogo.png#%3Cb%20class=tinyprobe%3Eprobe' alt='Probe'></p>"
+    When I select the "img" element in position "0" of the "Description" TinyMCE editor
+    And I click on the "Image" button for the "Description" TinyMCE editor
+    Then "Image details" "dialogue" should exist
+    And the field "How would you describe this image to someone who can't see it?" matches value "Probe"
+    And I should see "<b class=tinyprobe>probe" in the ".tiny_image_filename" "css_element"
+    And ".tiny_image_filename .tinyprobe" "css_element" should not exist
