@@ -1,7 +1,10 @@
 $courseindex-link-color: $list-group-action-color !default;
 // Text colour of the active row. Null keeps the normal colours of the row, which sits on a light background.
 $courseindex-link-color-selected: null !default;
-$courseindex-link-dimmed-color: var(--#{$prefix}gray-600) !default;
+// Hidden rows. --mds-text-muted, like $gray-600, is under 4.5:1 on the drawer in light mode and matches the normal
+// text in dark mode. The body colour at .65 opacity reaches 4.5:1 on every row background in both colour modes, and
+// stays dimmer than the normal text in both.
+$courseindex-link-dimmed-color: rgba(var(--#{$prefix}body-color-rgb), .65) !default;
 $courseindex-link-hover-color: var(--#{$prefix}black) !default;
 $courseindex-item-dragging-bg: shift-color($info, -90%) !default;
 $courseindex-item-dragging-border: shift-color($info, -70%) !default;
