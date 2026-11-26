@@ -238,7 +238,7 @@ export class ImageDetails extends MediaBase {
     setFilenameLabel(label) {
         const urlLabelEle = this.root.querySelector(Selectors.IMAGE.elements.fileNameLabel);
         if (urlLabelEle) {
-            urlLabelEle.innerHTML = label;
+            urlLabelEle.textContent = label;
             urlLabelEle.setAttribute("title", label);
         }
     }

@@ -148,3 +148,14 @@ Feature: Use the TinyMCE editor to upload an image
     And I navigate to "Settings" in current page administration
     And I click on the "Insert" menu item for the "Activity instructions" TinyMCE editor
     And I should see "Multimedia"
+
+  Scenario: Image filename label displays the image source as plain text
+    Given I log in as "admin"
+    And I open my profile in edit mode
+    And I set the field "Description" to "<p><img src='#wwwroot#/pix/moodlelogo.png#%3Cb%20class=tinyprobe%3Eprobe' alt='Probe'></p>"
+    When I select the "img" element in position "0" of the "Description" TinyMCE editor
+    And I click on the "Image" button for the "Description" TinyMCE editor
+    Then "Image details" "dialogue" should exist
+    And the field "How would you describe this image to someone who cannot see it?" matches value "Probe"
+    And I should see "<b class=tinyprobe>probe" in the ".tiny_image_filename" "css_element"
+    And ".tiny_image_filename .tinyprobe" "css_element" should not exist
