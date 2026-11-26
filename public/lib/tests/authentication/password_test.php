@@ -561,6 +561,27 @@ final class password_test extends \advanced_testcase {
         $this->assertEquals(AUTH_PASSWORD_NOT_CACHED, $DB->get_field('user', 'password', ['id' => $user->id]));
     }
 
+    public function test_update_prevents_local_passwords_without_password_field(): void {
+        global $DB;
+        $this->resetAfterTest();
+
+        $service = $this->get_service();
+        // The 'db' auth prevents local passwords.
+        $user = $this->getDataGenerator()->create_user(['auth' => 'db']);
+        // Signup code removes the password field before the user is created.
+        unset($user->password);
+
+        $sink = $this->redirectEvents();
+        $service->update($user, 'anypassword');
+        $events = $sink->get_events();
+        $sink->close();
+
+        $this->assertEquals(AUTH_PASSWORD_NOT_CACHED, $user->password);
+        $this->assertEquals(AUTH_PASSWORD_NOT_CACHED, $DB->get_field('user', 'password', ['id' => $user->id]));
+        $pwevents = array_filter($events, fn($e) => $e instanceof \core\event\user_password_updated);
+        $this->assertCount(1, $pwevents);
+    }
+
     public function test_update_no_event_when_already_not_cached(): void {
         global $DB;
         $this->resetAfterTest();

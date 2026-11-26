@@ -210,7 +210,7 @@ class password {
         $algorithmchanged = false;
 
         if ($hashedpassword === AUTH_PASSWORD_NOT_CACHED) {
-            $passwordchanged = ($user->password !== $hashedpassword);
+            $passwordchanged = (($user->password ?? null) !== $hashedpassword);
         } else if (isset($user->password)) {
             $passwordchanged = !password_verify($password, $user->password);
             $algorithmchanged = $this->is_legacy_hash($user->password);
