@@ -141,3 +141,12 @@ Feature: Use the TinyMCE editor to upload a media file
     And I click on "Cancel" "button" in the "Media details" "dialogue"
     And I press "Update profile"
     And "//span[contains(@class, 'mediaplugin_youtube')]//iframe[@title='Hey, that is pretty good!']" "xpath_element" should exist
+
+  Scenario: Media filename label displays the media source as plain text
+    Given I press the escape key
+    And I set the field "Description" to "<p><video controls><source src='#wwwroot#/%3Cb%20class=tinyprobe%3Eprobe.mp4' type='video/mp4'></video></p>"
+    When I select the "video" element in position "0" of the "Description" TinyMCE editor
+    And I click on the "Multimedia" button for the "Description" TinyMCE editor
+    Then "Media details" "dialogue" should exist
+    And I should see "<b class=tinyprobe>probe" in the ".tiny_media_filename" "css_element"
+    And ".tiny_media_filename .tinyprobe" "css_element" should not exist

@@ -187,7 +187,7 @@ export const isExternalUrl = (url) => {
 export const setFilenameLabel = (props) => {
     const urlLabelEle = props.root.querySelector(props.fileNameSelector);
     if (urlLabelEle) {
-        urlLabelEle.innerHTML = props.label;
+        urlLabelEle.textContent = props.label;
         urlLabelEle.setAttribute("title", props.label);
     }
 };
