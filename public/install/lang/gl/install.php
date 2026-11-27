@@ -36,7 +36,7 @@ $string['chooselanguagesub'] = 'Escolla un idioma para o proceso de instalación
 $string['clialreadyconfigured'] = 'O ficheiro de configuración config.php xa existe. Use admin/cli/install_database.php para instalar Moodle para este sitio.';
 $string['clialreadyinstalled'] = 'O ficheiro de configuración config.php xa existe. Use admin/cli/install_database.php para actualizar Moodle para este sitio.';
 $string['cliinstallheader'] = 'Programa de instalación de Moodle en liña de ordes {$a}';
-$string['clitablesexist'] = 'Xa existen táboas de base de datos, a instalación CLI non pode continuar.';
+$string['clitablesexist'] = 'Xa existen as táboas da base de datos; a instalación mediante a interface de liña de ordes (CLI) non pode continuar.';
 $string['databasehost'] = 'Enderezo/máquina da base de datos';
 $string['databasename'] = 'Nome de base de datos';
 $string['databasetypehead'] = 'Escolla o controlador da base de datos';
@@ -71,6 +71,8 @@ $string['pathsunsecuredataroot'] = 'A localización de dataroot non é segura';
 $string['pathswrongadmindir'] = 'Non existe o directorio Admin';
 $string['phpextension'] = 'Extensión PHP {$a}';
 $string['phpversion'] = 'Versión PHP';
+$string['webserverconfigproblemdescription'] = 'O seu servidor web non está configurado para impedir o acceso aos ficheiros que están fóra do directorio /public. Para saber como configurar correctamente o servidor web, consulte a documentación <a href="https://docs.moodle.org/en/Upgrading#Code_directories_restructure">Actualización: reestruturación dos directorios do código</a>. Unha vez reconfigurado, <a href="{$a}">volva á raíz web</a>.';
+$string['webservernotconfigured'] = 'O servidor web non está configurado';
 $string['welcomep10'] = '{$a->installername} ({$a->installerversion})';
 $string['welcomep20'] = 'Se esta a ver esta páxina é porque puido instalar correctamente e
     executar o paquete <strong>{$a->packname} {$a->packversion}</strong> no seu computador. Parabéns!';
