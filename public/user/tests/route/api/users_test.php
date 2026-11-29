@@ -195,12 +195,14 @@ final class users_test extends route_testcase {
         $this->setAdminUser();
 
         $response = $this->process_api_request('GET', '/users?search=Zzorder');
+        $this->assert_valid_response($response);
         $this->assertEquals(
             [(int) $a->id, (int) $b->id, (int) $c->id],
             array_column($this->decode_response($response, true)['items'], 'id'),
         );
 
         $response = $this->process_api_request('GET', '/users?search=Zzorder&sort=-firstName');
+        $this->assert_valid_response($response);
         $this->assertEquals(
             [(int) $c->id, (int) $b->id, (int) $a->id],
             array_column($this->decode_response($response, true)['items'], 'id'),
@@ -255,11 +257,16 @@ final class users_test extends route_testcase {
         $a = $generator->create_user(['firstname' => 'Anna', 'lastname' => 'ZzsortA']);
         $b = $generator->create_user(['firstname' => 'Bella', 'lastname' => 'ZzsortA']);
         $c = $generator->create_user(['firstname' => 'Cara', 'lastname' => 'ZzsortB']);
+        $d = $generator->create_user(['firstname' => 'Anna', 'lastname' => 'ZzsortA']);
+        $e = $generator->create_user(['firstname' => 'Anna', 'lastname' => 'ZzsortB']);
         $this->setAdminUser();
 
         $sorts = [
-            'lastName,-firstName' => [$b->id, $a->id, $c->id],
-            '-lastName,firstName' => [$c->id, $a->id, $b->id],
+            'firstName' => [$a->id, $d->id, $e->id, $b->id, $c->id],
+            '-firstName' => [$c->id, $b->id, $a->id, $d->id, $e->id],
+            'lastName' => [$a->id, $d->id, $b->id, $e->id, $c->id],
+            'lastName,-firstName' => [$b->id, $a->id, $d->id, $c->id, $e->id],
+            '-lastName,firstName' => [$e->id, $c->id, $a->id, $d->id, $b->id],
         ];
         foreach ($sorts as $sort => $expected) {
             $response = $this->process_api_request('GET', "/users?search=Zzsort&sort={$sort}");

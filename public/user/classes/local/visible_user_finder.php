@@ -66,7 +66,10 @@ class visible_user_finder {
      *
      * The id is only a final tie-breaker so that pages are stable. It is not meaningful to sort by.
      */
-    private const DEFAULT_ORDER = 'u.lastname ASC, u.firstname ASC, u.id ASC';
+    private const DEFAULT_ORDER = [
+        'lastName' => 'u.lastname ASC',
+        'firstName' => 'u.firstname ASC',
+    ];
 
     /**
      * Get one page of the users visible to the current user.
@@ -111,8 +114,11 @@ class visible_user_finder {
 
         $where = implode(' AND ', $conditions);
 
-        $order = $pagination->get_order_by(self::SORT_COLUMNS);
-        $order = $order ? "{$order}, " . self::DEFAULT_ORDER : self::DEFAULT_ORDER;
+        $order = implode(', ', array_filter([
+            $pagination->get_order_by(self::SORT_COLUMNS),
+            ...array_values(array_diff_key(self::DEFAULT_ORDER, $pagination->sort)),
+            'u.id ASC',
+        ]));
 
         $users = array_values($this->db->get_records_sql(
             "SELECT u.* FROM {user} u WHERE {$where} ORDER BY {$order}",
