@@ -375,6 +375,8 @@ final class versions_test extends \advanced_testcase {
      * @todo Deprecate in 6.0 MDL-87844 for removal in 7.0 MDL-87845.
      */
     public function test_resolve_unique_version_violations(): void {
+        global $DB;
+
         $this->resetAfterTest();
         $this->preventResetByRollback(); // Required for mock DB.
         $generator = $this->getDataGenerator();
@@ -472,7 +474,7 @@ final class versions_test extends \advanced_testcase {
 
         // Mock the get_fieldset_sql and get_records_sql to return our mocked results in response to the specific queries we expect.
         // Any other queries will run as normal on the real $db object.
-        $db = di::get(\moodle_database::class);
+        $db = $DB;
         $mockdb = $this->getMockBuilder($db::class)
             ->onlyMethods(['get_fieldset_sql', 'get_records_sql'])
             ->getMock();
