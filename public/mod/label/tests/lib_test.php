@@ -569,7 +569,6 @@ final class lib_test extends \advanced_testcase {
         ob_start();
         imagepng($image);
         $png = ob_get_clean();
-        imagedestroy($image);
 
         $fs = get_file_storage();
         $record = [
