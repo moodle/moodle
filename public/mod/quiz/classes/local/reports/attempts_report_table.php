@@ -292,7 +292,7 @@ abstract class attempts_report_table extends \table_sql {
         if (!$gradeitemid) {
             return parent::other_cols($colname, $attempt);
         }
-        if (isset($this->gradeitemtotals[$attempt->usageid][$gradeitemid])) {
+        if ($attempt->usageid !== null && isset($this->gradeitemtotals[$attempt->usageid][$gradeitemid])) {
             $grade = quiz_format_grade($this->quiz, $this->gradeitemtotals[$attempt->usageid][$gradeitemid]);
             return $grade;
         } else {
