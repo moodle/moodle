@@ -384,6 +384,17 @@ final class ip_utils_test extends \basic_testcase {
             [false, '1.1.1.1', '2.2.2.2', "\n"],
             [true, '1.1.1.1', "1.1.1.5\n1.1.1.1", "\n"],
             [true, '1.1.1.1', "1.1.1.5,1.1.1.1", ","],
+            // IPv6 addresses ending in '::' must be matched like any other full address.
+            // These are the same rules consumed by the IP blocker (allowedip/blockedip), remoteip_in_list()
+            // and the reverseproxyignore setting.
+            [true, 'fe80::', 'fe80::', "\n"],
+            [true, 'fe80::', "1.1.1.1\nfe80::", "\n"],
+            [true, 'fe80::1', 'fe80::/64', "\n"],
+            [true, '2001:db8::', '2001:db8::', ","],
+            [true, '::', '::', "\n"],
+            // A '::' entry names a single host, not a network prefix, so other hosts must not match it.
+            [false, 'fe80::1', 'fe80::', "\n"],
+            [false, 'fe80::1', 'fe80:0:0:0:0:0:0:0', ","],
         ];
     }
 

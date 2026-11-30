@@ -226,7 +226,8 @@ final class curl_security_helper_test extends \advanced_testcase {
             ["", "127.0.0.0/24", false],
 
             // IPv6 hosts.
-            // Note: ["::", "::", true], - should match but 'address_in_subnet()' has trouble with fully collapsed IPv6 addresses.
+            ["::", "::", true],
+            ["fe80::", "fe80::", true],
             ["::1", "::1", true],
             ["::1", "::0-cccc", true],
             ["::1", "::0/64", true],
