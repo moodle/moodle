@@ -210,7 +210,9 @@ class ParserState
             return iconv('utf-32le', $this->sCharset, $sUtf32);
         }
         if ($bIsForIdentifier) {
-            $peek = ord($this->peek());
+            // MDL-90781: ord() only accepts a single byte string since PHP 8.5, check the first byte of the character.
+            $peekchar = $this->peek();
+            $peek = $peekchar === '' ? 0 : ord($peekchar[0]);
             // Ranges: a-z A-Z 0-9 - _
             if (
                 ($peek >= 97 && $peek <= 122)
