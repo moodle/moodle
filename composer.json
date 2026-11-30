@@ -85,7 +85,7 @@
         "matthiasmullie/path-converter": "1.1.3",
         "phpmailer/phpmailer": "6.9.3",
         "simplepie/simplepie": "1.9.0",
-        "aws/aws-sdk-php": "3.356.22",
+        "aws/aws-sdk-php": "3.409.1",
         "mtdowling/jmespath.php": "2.11.0",
         "spatie/php-cloneable": "1.0.2",
         "lbuchs/webauthn": "2.2.0",

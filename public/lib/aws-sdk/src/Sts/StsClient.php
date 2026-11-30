@@ -5,34 +5,190 @@ use Aws\Arn\ArnParser;
 use Aws\AwsClient;
 use Aws\CacheInterface;
 use Aws\Credentials\Credentials;
+use Aws\HandlerList;
+use Aws\Middleware;
 use Aws\Result;
+use Aws\Retry\ConfigurationInterface as RetryConfigurationInterface;
+use Aws\Retry\ConfigurationProvider as RetryConfigurationProvider;
+use Aws\Retry\V3\RetryMiddleware as RetryV3Middleware;
+use Aws\RetryMiddleware;
 use Aws\Sts\RegionalEndpoints\ConfigurationProvider;
 
 /**
  * This client is used to interact with the **AWS Security Token Service (AWS STS)**.
  *
  * @method \Aws\Result assumeRole(array $args = [])
+ * @phpstan-method \Aws\Result assumeRole(array{
+ *     RoleArn?: string,
+ *     RoleSessionName?: string,
+ *     PolicyArns?: list<array{arn?: string, ...}>,
+ *     Policy?: string,
+ *     DurationSeconds?: int,
+ *     Tags?: list<array{Key?: string, Value?: string, ...}>,
+ *     TransitiveTagKeys?: list<string>,
+ *     ExternalId?: string,
+ *     SerialNumber?: string,
+ *     TokenCode?: string,
+ *     SourceIdentity?: string,
+ *     ProvidedContexts?: list<array{ProviderArn?: string, ContextAssertion?: string, ...}>,
+ *     MinimumSessionTokenSize?: int,
+ *     ...,
+ * } $args = [])
  * @method \GuzzleHttp\Promise\Promise assumeRoleAsync(array $args = [])
+ * @phpstan-method \GuzzleHttp\Promise\Promise assumeRoleAsync(array{
+ *     RoleArn?: string,
+ *     RoleSessionName?: string,
+ *     PolicyArns?: list<array{arn?: string, ...}>,
+ *     Policy?: string,
+ *     DurationSeconds?: int,
+ *     Tags?: list<array{Key?: string, Value?: string, ...}>,
+ *     TransitiveTagKeys?: list<string>,
+ *     ExternalId?: string,
+ *     SerialNumber?: string,
+ *     TokenCode?: string,
+ *     SourceIdentity?: string,
+ *     ProvidedContexts?: list<array{ProviderArn?: string, ContextAssertion?: string, ...}>,
+ *     MinimumSessionTokenSize?: int,
+ *     ...,
+ * } $args = [])
  * @method \Aws\Result assumeRoleWithSAML(array $args = [])
+ * @phpstan-method \Aws\Result assumeRoleWithSAML(array{
+ *     RoleArn?: string,
+ *     PrincipalArn?: string,
+ *     SAMLAssertion?: string,
+ *     PolicyArns?: list<array{arn?: string, ...}>,
+ *     Policy?: string,
+ *     DurationSeconds?: int,
+ *     MinimumSessionTokenSize?: int,
+ *     ...,
+ * } $args = [])
  * @method \GuzzleHttp\Promise\Promise assumeRoleWithSAMLAsync(array $args = [])
+ * @phpstan-method \GuzzleHttp\Promise\Promise assumeRoleWithSAMLAsync(array{
+ *     RoleArn?: string,
+ *     PrincipalArn?: string,
+ *     SAMLAssertion?: string,
+ *     PolicyArns?: list<array{arn?: string, ...}>,
+ *     Policy?: string,
+ *     DurationSeconds?: int,
+ *     MinimumSessionTokenSize?: int,
+ *     ...,
+ * } $args = [])
  * @method \Aws\Result assumeRoleWithWebIdentity(array $args = [])
+ * @phpstan-method \Aws\Result assumeRoleWithWebIdentity(array{
+ *     RoleArn?: string,
+ *     RoleSessionName?: string,
+ *     WebIdentityToken?: string,
+ *     ProviderId?: string,
+ *     PolicyArns?: list<array{arn?: string, ...}>,
+ *     Policy?: string,
+ *     DurationSeconds?: int,
+ *     MinimumSessionTokenSize?: int,
+ *     ...,
+ * } $args = [])
  * @method \GuzzleHttp\Promise\Promise assumeRoleWithWebIdentityAsync(array $args = [])
+ * @phpstan-method \GuzzleHttp\Promise\Promise assumeRoleWithWebIdentityAsync(array{
+ *     RoleArn?: string,
+ *     RoleSessionName?: string,
+ *     WebIdentityToken?: string,
+ *     ProviderId?: string,
+ *     PolicyArns?: list<array{arn?: string, ...}>,
+ *     Policy?: string,
+ *     DurationSeconds?: int,
+ *     MinimumSessionTokenSize?: int,
+ *     ...,
+ * } $args = [])
  * @method \Aws\Result assumeRoot(array $args = [])
+ * @phpstan-method \Aws\Result assumeRoot(array{
+ *     TargetPrincipal?: string,
+ *     TaskPolicyArn?: array{arn?: string, ...},
+ *     DurationSeconds?: int,
+ *     MinimumSessionTokenSize?: int,
+ *     ...,
+ * } $args = [])
  * @method \GuzzleHttp\Promise\Promise assumeRootAsync(array $args = [])
+ * @phpstan-method \GuzzleHttp\Promise\Promise assumeRootAsync(array{
+ *     TargetPrincipal?: string,
+ *     TaskPolicyArn?: array{arn?: string, ...},
+ *     DurationSeconds?: int,
+ *     MinimumSessionTokenSize?: int,
+ *     ...,
+ * } $args = [])
  * @method \Aws\Result decodeAuthorizationMessage(array $args = [])
+ * @phpstan-method \Aws\Result decodeAuthorizationMessage(array{EncodedMessage?: string, ...} $args = [])
  * @method \GuzzleHttp\Promise\Promise decodeAuthorizationMessageAsync(array $args = [])
+ * @phpstan-method \GuzzleHttp\Promise\Promise decodeAuthorizationMessageAsync(array{EncodedMessage?: string, ...} $args = [])
  * @method \Aws\Result getAccessKeyInfo(array $args = [])
+ * @phpstan-method \Aws\Result getAccessKeyInfo(array{AccessKeyId?: string, ...} $args = [])
  * @method \GuzzleHttp\Promise\Promise getAccessKeyInfoAsync(array $args = [])
+ * @phpstan-method \GuzzleHttp\Promise\Promise getAccessKeyInfoAsync(array{AccessKeyId?: string, ...} $args = [])
  * @method \Aws\Result getCallerIdentity(array $args = [])
+ * @phpstan-method \Aws\Result getCallerIdentity(array{...} $args = [])
  * @method \GuzzleHttp\Promise\Promise getCallerIdentityAsync(array $args = [])
+ * @phpstan-method \GuzzleHttp\Promise\Promise getCallerIdentityAsync(array{...} $args = [])
  * @method \Aws\Result getDelegatedAccessToken(array $args = [])
+ * @phpstan-method \Aws\Result getDelegatedAccessToken(array{TradeInToken?: string, ...} $args = [])
  * @method \GuzzleHttp\Promise\Promise getDelegatedAccessTokenAsync(array $args = [])
+ * @phpstan-method \GuzzleHttp\Promise\Promise getDelegatedAccessTokenAsync(array{TradeInToken?: string, ...} $args = [])
  * @method \Aws\Result getFederationToken(array $args = [])
+ * @phpstan-method \Aws\Result getFederationToken(array{
+ *     Name?: string,
+ *     Policy?: string,
+ *     PolicyArns?: list<array{arn?: string, ...}>,
+ *     DurationSeconds?: int,
+ *     Tags?: list<array{Key?: string, Value?: string, ...}>,
+ *     MinimumSessionTokenSize?: int,
+ *     ...,
+ * } $args = [])
  * @method \GuzzleHttp\Promise\Promise getFederationTokenAsync(array $args = [])
+ * @phpstan-method \GuzzleHttp\Promise\Promise getFederationTokenAsync(array{
+ *     Name?: string,
+ *     Policy?: string,
+ *     PolicyArns?: list<array{arn?: string, ...}>,
+ *     DurationSeconds?: int,
+ *     Tags?: list<array{Key?: string, Value?: string, ...}>,
+ *     MinimumSessionTokenSize?: int,
+ *     ...,
+ * } $args = [])
+ * @method \Aws\Result getScopedCredentials(array $args = [])
+ * @phpstan-method \Aws\Result getScopedCredentials(array{
+ *     Policy?: string,
+ *     DurationSeconds?: int,
+ *     MinimumSessionTokenSize?: int,
+ *     ScopedSessionDescription?: string,
+ *     ...,
+ * } $args = [])
+ * @method \GuzzleHttp\Promise\Promise getScopedCredentialsAsync(array $args = [])
+ * @phpstan-method \GuzzleHttp\Promise\Promise getScopedCredentialsAsync(array{
+ *     Policy?: string,
+ *     DurationSeconds?: int,
+ *     MinimumSessionTokenSize?: int,
+ *     ScopedSessionDescription?: string,
+ *     ...,
+ * } $args = [])
  * @method \Aws\Result getSessionToken(array $args = [])
+ * @phpstan-method \Aws\Result getSessionToken(array{DurationSeconds?: int, SerialNumber?: string, TokenCode?: string, MinimumSessionTokenSize?: int, ...} $args = [])
  * @method \GuzzleHttp\Promise\Promise getSessionTokenAsync(array $args = [])
+ * @phpstan-method \GuzzleHttp\Promise\Promise getSessionTokenAsync(array{DurationSeconds?: int, SerialNumber?: string, TokenCode?: string, MinimumSessionTokenSize?: int, ...} $args = [])
  * @method \Aws\Result getWebIdentityToken(array $args = [])
+ * @phpstan-method \Aws\Result getWebIdentityToken(array{
+ *     Audience?: list<string>,
+ *     DurationSeconds?: int,
+ *     SigningAlgorithm?: string,
+ *     Scope?: string,
+ *     SubjectMode?: 'AWSIdentity'|'OriginIdentity',
+ *     Tags?: list<array{Key?: string, Value?: string, ...}>,
+ *     ...,
+ * } $args = [])
  * @method \GuzzleHttp\Promise\Promise getWebIdentityTokenAsync(array $args = [])
+ * @phpstan-method \GuzzleHttp\Promise\Promise getWebIdentityTokenAsync(array{
+ *     Audience?: list<string>,
+ *     DurationSeconds?: int,
+ *     SigningAlgorithm?: string,
+ *     Scope?: string,
+ *     SubjectMode?: 'AWSIdentity'|'OriginIdentity',
+ *     Tags?: list<array{Key?: string, Value?: string, ...}>,
+ *     ...,
+ * } $args = [])
  */
 class StsClient extends AwsClient
 {
@@ -66,6 +222,49 @@ class StsClient extends AwsClient
         }
         $this->addBuiltIns($args);
         parent::__construct($args);
+    }
+
+    public static function getArguments()
+    {
+        $args = parent::getArguments();
+        // Adds IDPCommunicationError as a transient error.
+        $args['retries']['fn'] = [__CLASS__, '_applyRetryConfig'];
+        return $args;
+    }
+
+    /** @internal */
+    public static function _applyRetryConfig(
+        $value,
+        array &$args,
+        HandlerList $list
+    ): void
+    {
+        if (!$value) {
+            return;
+        }
+
+        $config = RetryConfigurationProvider::unwrap($value);
+
+        if ($config->getMode() === 'legacy') {
+            $decider = RetryMiddleware::createDefaultDecider($config->getMaxAttempts() - 1);
+            $list->appendSign(
+                Middleware::retry($decider, null, $args['stats']['retries']),
+                'retry'
+            );
+            return;
+        }
+
+        $list->appendSign(
+            RetryV3Middleware::wrap(
+                $config,
+                [
+                    'collect_stats' => $args['stats']['retries'],
+                    'service'       => $args['service'],
+                    'transient_error_codes' => ['IDPCommunicationError'],
+                ]
+            ),
+            'retry'
+        );
     }
 
     /**
