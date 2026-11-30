@@ -1111,6 +1111,12 @@ EOD;
      * @throws \stored_file_creation_exception
      */
     private static function save_jpg_to_pdf($assignment, $userid, $attemptnumber, $file, $size=null) {
+        // Do not rely on TCPDF to reject content which is not a JPEG image, as it accepts any format PHP can read.
+        $imageinfo = $file->get_imageinfo();
+        if (empty($imageinfo['mimetype']) || $imageinfo['mimetype'] !== 'image/jpeg') {
+            debugging("Could not convert {$file->get_contenthash()} jpg to pdf: the file is not a JPEG image", DEBUG_ALL);
+            return null;
+        }
         // Temporary file.
         $filename = $file->get_filename();
         $tmpdir = make_request_directory();
