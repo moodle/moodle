@@ -937,7 +937,7 @@ function groups_parse_name($format, $groupnumber) {
     if (strstr($format, '@') !== false) { // Convert $groupnumber to a character series
         $letter = 'A';
         for($i=0; $i<$groupnumber; $i++) {
-            $letter++;
+            $letter = str_increment($letter);
         }
         $str = str_replace('@', $letter, $format);
     } else {
