@@ -75,9 +75,8 @@ final class provider_test extends provider_testcase {
 
         // Make sure that the password history only returns a count.
         $history = $writer->get_data([get_string('privacy:passwordhistorypath', 'user')]);
-        $objectcount = new \ArrayObject($history);
         // This object should only have one property.
-        $this->assertCount(1, $objectcount);
+        $this->assertCount(1, (array) $history);
         $this->assertEquals(1, $history->password_history_count);
 
         // Password resets should have two fields - timerequested and timererequested.
