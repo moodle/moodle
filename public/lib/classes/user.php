@@ -375,7 +375,8 @@ class user {
         $result = [];
         $got = 0;
         $pos = 0;
-        $readcount = $max + 2;
+        // Avoid overflowing into a float when there is no limit ($max is PHP_INT_MAX).
+        $readcount = $max > PHP_INT_MAX - 2 ? PHP_INT_MAX : $max + 2;
         for ($i = 0; $i < $querylimit; $i++) {
             $rawresult = $DB->get_records_sql(
                 "
