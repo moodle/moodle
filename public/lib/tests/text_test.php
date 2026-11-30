@@ -556,7 +556,7 @@ final class text_test extends advanced_testcase {
      * Tests the static utf8ord method.
      */
     public function test_utf8ord(): void {
-        $this->assertSame(ord(''), core_text::utf8ord(''));
+        $this->assertSame(0, core_text::utf8ord(''));
         $this->assertSame(ord('f'), core_text::utf8ord('f'));
         $this->assertSame(0x03B1, core_text::utf8ord('α'));
         $this->assertSame(0x0439, core_text::utf8ord('й'));
@@ -564,7 +564,7 @@ final class text_test extends advanced_testcase {
         $this->assertSame(381, core_text::utf8ord('Ž'));
 
         // Check that null argument is allowed.
-        $this->assertSame(ord(''), core_text::utf8ord(null));
+        $this->assertSame(0, core_text::utf8ord(null));
     }
 
     /**
