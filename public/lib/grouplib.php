@@ -937,7 +937,7 @@ function groups_allgroups_course_menu($course, $urlroot, $update = false, $activ
         if (!isset($SESSION->activegroup[$course->id])) {
             $SESSION->activegroup[$course->id] = array(SEPARATEGROUPS => array(), VISIBLEGROUPS => array(), 'aag' => array());
         }
-        if (empty($groupsmenu[$activegroup])) {
+        if ($activegroup === null || empty($groupsmenu[$activegroup])) {
             $activegroup = key($groupsmenu); // Force set to one of accessible groups.
         }
         $SESSION->activegroup[$course->id][$groupmode][$course->defaultgroupingid] = $activegroup;

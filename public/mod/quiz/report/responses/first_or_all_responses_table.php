@@ -70,7 +70,7 @@ class quiz_first_or_all_responses_table extends quiz_last_responses_table {
         // Insert an extra field in attempt data and extra rows where necessary.
         $newrawdata = [];
         foreach ($this->rawdata as $attempt) {
-            if (!isset($this->questionusagesbyactivity[$attempt->usageid])) {
+            if ($attempt->usageid === null || !isset($this->questionusagesbyactivity[$attempt->usageid])) {
                 // This is a user without attempts.
                 $attempt->try = 0;
                 $attempt->lasttryforallparts = true;
