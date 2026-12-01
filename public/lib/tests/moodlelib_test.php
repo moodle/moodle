@@ -4429,11 +4429,22 @@ EOT;
                 'my_foobar_callback',
                 'my_foobar_callback',
             ],
-            'function_as_closure' => [
-                function($a) { return $a; },
-                'Closure::__invoke',
-            ],
         ];
+    }
+
+    /**
+     * Test that get_callable_name() describes a closure.
+     *
+     * Before PHP 8.5 a closure is named 'Closure::__invoke'. From PHP 8.5 it is named
+     * after the closure itself, for example '{closure:class::method():line}'.
+     */
+    #[\PHPUnit\Framework\Attributes\CoversFunction('get_callable_name')]
+    public function test_get_callable_name_closure(): void {
+        $name = get_callable_name(function ($a) {
+            return $a;
+        });
+
+        $this->assertMatchesRegularExpression('/^(Closure::__invoke|\{closure.*\})$/', $name);
     }
 
     /**
