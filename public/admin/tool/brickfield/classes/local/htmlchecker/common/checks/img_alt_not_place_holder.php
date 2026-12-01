@@ -45,12 +45,11 @@ class img_alt_not_place_holder extends brickfield_accessibility_test {
     public function check(): void {
         foreach ($this->get_all_elements('img') as $img) {
             if ($img->hasAttribute('alt')) {
-                if (strlen($img->getAttribute('alt')) > 0) {
-                    if (in_array($img->getAttribute('alt'), $this->translation())
-                        || ord($img->getAttribute('alt')) == 194) {
+                $alt = $img->getAttribute('alt');
+                if (strlen($alt) > 0) {
+                    if (in_array($alt, $this->translation()) || ord($alt[0]) == 194) {
                         $this->add_report($img);
-                    } else if (preg_match("/^([0-9]*)(k|kb|mb|k bytes|k byte)?$/",
-                        strtolower($img->getAttribute('alt')))) {
+                    } else if (preg_match("/^([0-9]*)(k|kb|mb|k bytes|k byte)?$/", strtolower($alt))) {
                         $this->add_report($img);
                     }
                 }

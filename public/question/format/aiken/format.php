@@ -104,7 +104,7 @@ class qformat_aiken extends qformat_default {
                     $ans = trim(substr($nowline, strpos($nowline, ':') + 1));
                     $ans = substr($ans, 0, 1);
                     // We want to map A to 0, B to 1, etc.
-                    $rightans = ord($ans) - ord('A');
+                    $rightans = ($ans === '' ? 0 : ord($ans)) - ord('A');
 
                     if (count($question->answer) < 2) {
                         // The multichoice question requires at least 2 answers, or there will be a failure later.
