@@ -93,4 +93,23 @@ final class aikenformat_test extends question_testcase {
         $this->assertEquals('Correct (&lt; &gt; &amp;)', $q3->answer[0]['text']);
         $this->assertEquals('Incorrect (&lt; &gt; &amp;)', $q3->answer[1]['text']);
     }
+
+    /**
+     * Test that an ANSWER line with no answer letter does not pass an empty string to ord().
+     */
+    #[\PHPUnit\Framework\Attributes\CoversClass(\qformat_aiken::class)]
+    public function test_readquestions_empty_answer(): void {
+        $lines = [
+            "A question with an empty answer\n",
+            "A. First\n",
+            "B. Second\n",
+            "ANSWER:\n",
+        ];
+        $importer = new qformat_aiken($lines);
+
+        $questions = $importer->readquestions($lines);
+
+        $this->assertCount(1, $questions);
+        $this->assertCount(2, $questions[0]->answer);
+    }
 }
