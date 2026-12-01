@@ -38,6 +38,7 @@ require_once($CFG->dirroot . '/question/engine/tests/helpers.php');
  * @copyright  2018 Eric Merrill (eric.a.merrill@gmail.com)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\qformat_aiken::class)]
 final class aikenformat_test extends question_testcase {
     public function test_readquestions(): void {
         global $CFG;
@@ -97,7 +98,6 @@ final class aikenformat_test extends question_testcase {
     /**
      * Test that an ANSWER line with no answer letter does not pass an empty string to ord().
      */
-    #[\PHPUnit\Framework\Attributes\CoversClass(\qformat_aiken::class)]
     public function test_readquestions_empty_answer(): void {
         $lines = [
             "A question with an empty answer\n",
