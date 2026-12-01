@@ -333,8 +333,36 @@ final class specification_test extends route_testcase {
         $spec->add_component($child);
 
         $schema = $spec->get_schema();
+
+        // There is a reference in the headers list, but not in the parameters list.
+        // Response headers are listed under components->headers, but not under components->parameters.
         $this->assertObjectHasProperty($child->get_reference(false), $schema->components->headers);
         $this->assertTrue($spec->is_reference_defined($child->get_reference(true)));
+        $this->assertObjectNotHasProperty($child->get_reference(false), $schema->components->parameters);
+    }
+
+    public function test_add_request_header(): void {
+        $spec = new specification();
+
+        /** @var parameters\header_object&\PHPUnit\Framework\MockObject\MockObject $child */
+        $child = $this->getMockBuilder(parameters\header_object::class)
+            ->onlyMethods([])
+            ->setConstructorArgs([
+                'name' => 'example',
+                'type' => param::INT,
+            ])
+            ->getMock();
+
+        $this->assertFalse($spec->is_reference_defined($child->get_reference(true)));
+
+        $spec->add_component($child);
+
+        $schema = $spec->get_schema();
+
+        // There is no reference in the headers list. Request headers are a type of parameter.
+        $this->assertObjectNotHasProperty($child->get_reference(false), $schema->components->headers);
+        $this->assertTrue($spec->is_reference_defined($child->get_reference(true)));
+        $this->assertObjectHasProperty($child->get_reference(false), $schema->components->parameters);
     }
 
     public function test_add_response(): void {
