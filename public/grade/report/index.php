@@ -58,7 +58,7 @@ if (!empty($USER->grade_last_report[$course->id])) {
     $last = null;
 }
 
-if (!array_key_exists($last, $reports)) {
+if ($last === null || !array_key_exists($last, $reports)) {
     $last = null;
 }
 
