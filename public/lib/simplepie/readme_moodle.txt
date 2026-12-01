@@ -38,4 +38,13 @@ To upgrade this library:
      and update this doc if so.
 
 Changes:
-  * None. Moodle customisations are made by extending the classes in moodle_simplepie.php instead.
+  * Moodle customisations are made by extending the classes in moodle_simplepie.php.
+  * MDL-90781: src/IRI.php has been patched for PHP 8.5, which deprecates using null as an array offset.
+    The patch backports the upstream fix (not yet in a tagged release after 1.9.0):
+      - IRI::__get(): isset($this->scheme, $this->normalization[$this->scheme][$name])
+      - IRI::scheme_normalization(): return early when $this->scheme is null
+      - IRI::get_iri(): check $this->scheme !== null before reading $this->normalization[$this->scheme]
+    Re-apply on upgrade unless the new release already contains it.
+  * MDL-90781: Because of the patch above, this library is no longer required via composer
+    (previously simplepie/simplepie 1.9.0 in composer.json). Re-add it to composer.json once
+    a release containing the upstream fix is available and the patch can be dropped.
