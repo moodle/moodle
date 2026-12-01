@@ -2984,6 +2984,8 @@ require([
         if (is_array($value)) {
             $value = implode('|', $value);
         }
+        // A null element name is not a valid array key, it is treated as an empty string.
+        $dependentOn = (string) $dependentOn;
         if (!array_key_exists($dependentOn, $this->_dependencies)) {
             $this->_dependencies[$dependentOn] = array();
         }
