@@ -16,7 +16,7 @@
 
 namespace core_user\route\responses;
 
-use core\router\schema\parameters\etag;
+use core\router\schema\objects\etag;
 use core\router\schema\response\content\payload_response_type;
 use core_user\route\schema\user_object;
 

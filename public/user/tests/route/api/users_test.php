@@ -36,7 +36,7 @@ final class users_test extends route_testcase {
     public function test_user_response_documents_etag(): void {
         $spec = new \core\router\schema\specification();
         $response = new \core_user\route\responses\user_response();
-        $header = new \core\router\schema\parameters\etag();
+        $header = new \core\router\schema\objects\etag();
         $description = $response->get_openapi_description($spec);
 
         $this->assertSame($header->get_reference(), $description->headers['ETag']->{'$ref'});

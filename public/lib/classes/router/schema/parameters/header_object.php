@@ -105,18 +105,4 @@ class header_object extends parameter {
         // Fill a null value.
         return $request->withHeader($this->name, null);
     }
-
-    #[\Override]
-    public function get_openapi_description(
-        specification $api,
-        ?string $path = null,
-    ): ?stdClass {
-        $data = parent::get_openapi_description($api, $path);
-
-        // Response headers are not allowed a name or 'in'.
-        unset($data->in);
-        unset($data->name);
-
-        return $data;
-    }
 }

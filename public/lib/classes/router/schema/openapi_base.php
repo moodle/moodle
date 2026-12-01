@@ -19,7 +19,6 @@ namespace core\router\schema;
 use coding_exception;
 use core\param;
 use core\router\schema\objects\type_base;
-use core\router\schema\parameters\header_object;
 use core\router\schema\response\response;
 use stdClass;
 
@@ -223,7 +222,7 @@ abstract class openapi_base {
 
         // Note: The following list must be kept in-sync with specification::add_component().
         return match (true) {
-            is_a($classname, header_object::class, true) => static::get_reference_for_header($reference),
+            is_a($classname, \core\router\schema\header_object::class, true) => static::get_reference_for_header($reference),
             is_a($classname, parameter::class, true) => static::get_reference_for_parameter($reference),
             is_a($classname, response::class, true) => static::get_reference_for_response($reference),
             is_a($classname, example::class, true) => static::get_reference_for_example($reference),

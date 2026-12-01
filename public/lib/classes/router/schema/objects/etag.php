@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace core\router\schema\parameters;
+namespace core\router\schema\objects;
 
 /**
  * The ETag response header.
@@ -23,7 +23,7 @@ namespace core\router\schema\parameters;
  * @copyright  Andrew Lyons <andrew@nicols.co.uk>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class etag extends header_object implements
+class etag extends \core\router\schema\header_object implements
     \core\router\schema\referenced_object
 {
     /**
