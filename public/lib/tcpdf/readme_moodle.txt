@@ -11,6 +11,17 @@ Important
 A new version of the libray is being developed @ https://github.com/tecnickcom/tc-lib-pdf . Check periodically when it's ready
 and if it's a drop-in replacement for the legacy tcpdf one.
 
+2026/11/30
+----------
+Backport of the PHP 8.5 compatibility fixes from TCPDF 6.11.x (MDL-90781)
+by Huong Nguyen
+
+* xml_parser_free() and imagedestroy() are deprecated in PHP 8.5 (no-ops since PHP 8.0). The calls are now only made
+  for PHP < 8.0, same as upstream does since TCPDF 6.11.x. See also MDL-89054.
+  This covers xml_parser_free() in tcpdf.php and every imagedestroy() call (tcpdf.php, include/tcpdf_images.php,
+  tcpdf_barcodes_1d.php and tcpdf_barcodes_2d.php).
+  The library has NOT been upgraded in this branch.
+
 2025/02/04
 ----------
 Upgrade to tcpdf TCPDF 6.8.2 (MDL-84354)

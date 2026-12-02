@@ -198,6 +198,7 @@
     <version>1.9.0</version>
     <license>BSD</license>
     <repository>https://github.com/simplepie/simplepie</repository>
+    <customised/>
   </library>
   <library>
     <location>tcpdf</location>
