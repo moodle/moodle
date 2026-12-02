@@ -364,6 +364,16 @@ abstract class route_testcase extends \advanced_testcase {
         array $cookies = [],
         array $serverparams = [],
     ): ResponseInterface {
+        $sesskeymethods = [
+            'DELETE',
+            'PATCH',
+            'POST',
+            'PUT',
+        ];
+        if (in_array($method, $sesskeymethods, true)) {
+            $headers['X-Moodle-Sesskey'] = sesskey();
+        }
+
         return $this->process_request(
             method: $method,
             path: $path,
