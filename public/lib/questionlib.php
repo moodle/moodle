@@ -1938,7 +1938,7 @@ function core_question_find_next_unused_idnumber(?string $oldidnumber, int $cate
         if (preg_match('~^(.*[^0-9])(9+)$~', $numberbit, $matches)) {
             $numberbit = $matches[1] . '0' . $matches[2];
         }
-        $numberbit++;
+        $numberbit = str_increment($numberbit);
         $newidnumber = $stem . substr($numberbit, 1);
     } while (isset($usedidnumbers[$newidnumber]));
 
