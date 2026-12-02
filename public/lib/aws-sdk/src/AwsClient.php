@@ -204,6 +204,13 @@ class AwsClient implements AwsClientInterface
      *   signature version to use with a service (e.g., v4). Note that
      *   per/operation signature version MAY override this requested signature
      *   version.
+     * - transport_sharing: (string) Set to a transport sharing mode ("none",
+     *   "handler_prefer", "handler_require", "persistent_prefer", or
+     *   "persistent_require") to enable connection sharing on the default
+     *   HTTP handler. The "*_prefer" modes degrade gracefully when the
+     *   installed version of Guzzle or the runtime cannot honor them, and
+     *   the "*_require" modes throw. This option only applies when the SDK
+     *   creates the default HTTP handler.
      * - use_aws_shared_config_files: (bool, default=bool(true)) Set to false to
      *   disable checking for shared config file in '~/.aws/config' and
      *   '~/.aws/credentials'.  This will override the AWS_CONFIG_FILE
@@ -283,6 +290,8 @@ class AwsClient implements AwsClientInterface
             $args['with_resolved']($config);
         }
         $this->addUserAgentMiddleware($config);
+        $this->addEventStreamHttpFlagMiddleware();
+        $this->addDefaultSocketTimeoutMiddleware();
     }
 
     public function getHandlerList()
@@ -448,7 +457,7 @@ class AwsClient implements AwsClientInterface
         $signingRegionSet = $this->signingRegionSet;
 
         if (isset($args['signature_version'])
-         || isset($this->config['configured_signature_version'])
+            || isset($this->config['configured_signature_version'])
         ) {
             $configuredSignatureVersion = true;
         } else {
@@ -458,13 +467,13 @@ class AwsClient implements AwsClientInterface
         $resolver = static function (
             CommandInterface $command
         ) use (
-                $api,
-                $provider,
-                $name,
-                $region,
-                $signatureVersion,
-                $configuredSignatureVersion,
-                $signingRegionSet
+            $api,
+            $provider,
+            $name,
+            $region,
+            $signatureVersion,
+            $configuredSignatureVersion,
+            $signingRegionSet
         ) {
             if (!$configuredSignatureVersion) {
                 if (!empty($command['@context']['signing_region'])) {
@@ -478,7 +487,7 @@ class AwsClient implements AwsClientInterface
                 }
 
                 $authType = $api->getOperation($command->getName())['authtype'];
-                switch ($authType){
+                switch ($authType) {
                     case 'none':
                         $signatureVersion = 'anonymous';
                         break;
@@ -510,7 +519,8 @@ class AwsClient implements AwsClientInterface
             return SignatureProvider::resolve($provider, $signatureVersion, $name, $region);
         };
         $this->handlerList->appendSign(
-            Middleware::signer($this->credentialProvider,
+            Middleware::signer(
+                $this->credentialProvider,
                 $resolver,
                 $this->tokenProvider,
                 $this->getConfig()
@@ -543,7 +553,7 @@ class AwsClient implements AwsClientInterface
     {
         $list = $this->getHandlerList();
         $list->appendBuild(
-            Middleware::mapRequest(function (RequestInterface $r) {
+            Middleware::mapRequest(static function (RequestInterface $r) {
                 return $r->withHeader(
                     'x-amzn-query-mode',
                     "true"
@@ -597,7 +607,8 @@ class AwsClient implements AwsClientInterface
         // Add recursion detection header to requests
         // originating in supported Lambda runtimes
         $this->handlerList->appendBuild(
-            Middleware::recursionDetection(), 'recursion-detection'
+            Middleware::recursionDetection(),
+            'recursion-detection'
         );
     }
 
@@ -650,6 +661,101 @@ class AwsClient implements AwsClientInterface
     }
 
     /**
+     * Enables streaming the response by using the stream flag.
+     *
+     * @return void
+     */
+    private function addEventStreamHttpFlagMiddleware(): void
+    {
+        $api = $this->getApi();
+        $this->getHandlerList()
+            -> appendInit(
+                static function (callable $handler) use ($api) {
+                    return static function (CommandInterface $command, $request = null) use ($handler, $api) {
+                        $operation = $api->getOperation($command->getName());
+                        $output = $operation->getOutput();
+                        foreach ($output->getMembers() as $memberProps) {
+                            if (!empty($memberProps['eventstream'])) {
+                                $command['@http']['stream'] = true;
+                                break;
+                            }
+                        }
+
+                        return $handler($command, $request);
+                    };
+                },
+                'event-streaming-flag-middleware'
+            );
+    }
+
+    /**
+     * Attaches a default socket (inactivity) timeout, resolved per-service and
+     * gated by an opt-in env var, via cURL's LOW_SPEED options.
+     *
+     * cURL-only by design: the LOW_SPEED options are a libcurl primitive. On
+     * the stream-wrapper transport (an environment without ext-curl) there is
+     * no equivalent rolling-inactivity primitive, so nothing is attached and
+     * that path remains uncovered.
+     *
+     * @return void
+     */
+    private function addDefaultSocketTimeoutMiddleware(): void
+    {
+        if (!extension_loaded('curl')) {
+            return;
+        }
+
+        // Resolve the tier key defensively: getServiceId() does an unguarded
+        // array access and emits an undefined-index notice on the handful of
+        // older models missing the key, whereas getMetadata() returns null.
+        $serviceId = $this->api->getMetadata('serviceId');
+        if (!is_string($serviceId) || $serviceId === '') {
+            return;
+        }
+
+        $timeoutSeconds = SocketTimeout\Configuration::resolve($serviceId);
+        if ($timeoutSeconds === null) {
+            // Gate off, or the service is fully exempt.
+            return;
+        }
+
+        // All-or-nothing: if the caller already set EITHER low-speed key, the
+        // SDK sets NEITHER, so a caller who touches one key owns both and never
+        // gets a mixed pair. This differs from the single-key += merge used
+        // elsewhere (e.g. LambdaClient's TCP_KEEPALIVE): those set one option,
+        // where a partial merge is harmless. This sets a pair that only means
+        // anything together, so the pair is guarded as a unit. Do not simplify
+        // to +=.
+        //
+        // LOW_SPEED_LIMIT is a fixed 1 byte/sec floor for every service, which
+        // turns cURL's throughput monitor into a pure inactivity timer -- it
+        // trips only on genuine silence, never on a slow-but-progressing
+        // transfer. The per-service tier lives entirely in LOW_SPEED_TIME. The
+        // single window covers both the read and the write mandate, since
+        // libcurl watches both directions.
+        $this->handlerList->appendInit(
+            Middleware::mapCommand(
+                static function (CommandInterface $cmd) use ($timeoutSeconds) {
+                    $curl = $cmd['@http']['curl'] ?? [];
+
+                    $callerOwnsLowSpeed =
+                        array_key_exists(CURLOPT_LOW_SPEED_LIMIT, $curl) ||
+                        array_key_exists(CURLOPT_LOW_SPEED_TIME, $curl);
+
+                    if (!$callerOwnsLowSpeed) {
+                        $curl[CURLOPT_LOW_SPEED_LIMIT] = 1;
+                        $curl[CURLOPT_LOW_SPEED_TIME] = $timeoutSeconds;
+                        $cmd['@http']['curl'] = $curl;
+                    }
+
+                    return $cmd;
+                }
+            ),
+            'default_socket_timeout'
+        );
+    }
+
+    /**
      * Retrieves client context param definition from service model,
      * creates mapping of client context param names with client-provided
      * values.
@@ -661,10 +767,10 @@ class AwsClient implements AwsClientInterface
         $api = $this->getApi();
         $resolvedParams = [];
         if (!empty($paramDefinitions = $api->getClientContextParams())) {
-            foreach($paramDefinitions as $paramName => $paramValue) {
+            foreach ($paramDefinitions as $paramName => $paramValue) {
                 if (isset($args[$paramName])) {
-                   $resolvedParams[$paramName] = $args[$paramName];
-               }
+                    $resolvedParams[$paramName] = $args[$paramName];
+                }
             }
         }
         return $resolvedParams;
@@ -688,7 +794,7 @@ class AwsClient implements AwsClientInterface
         $builtIns['AWS::Region'] = $this->getRegion();
         $builtIns['AWS::UseFIPS'] = $config['use_fips_endpoint']->isUseFipsEndpoint();
         $builtIns['AWS::UseDualStack'] = $config['use_dual_stack_endpoint']->isUseDualstackEndpoint();
-        if ($service === 's3' || $service === 's3control'){
+        if ($service === 's3' || $service === 's3control') {
             $builtIns['AWS::S3::UseArnRegion'] = $config['use_arn_region']->isUseArnRegion();
         }
         if ($service === 's3') {
@@ -723,7 +829,7 @@ class AwsClient implements AwsClientInterface
     {
         $normalizedBuiltIns = [];
 
-        foreach($this->clientBuiltIns as $name => $value) {
+        foreach ($this->clientBuiltIns as $name => $value) {
             $normalizedName = explode('::', $name);
             $normalizedName = $normalizedName[count($normalizedName) - 1];
             $normalizedBuiltIns[$normalizedName] = $value;
@@ -735,29 +841,6 @@ class AwsClient implements AwsClientInterface
     protected function isUseEndpointV2()
     {
         return $this->endpointProvider instanceof EndpointProviderV2;
-    }
-
-    public static function emitDeprecationWarning() {
-        trigger_error(
-            "This method is deprecated. It will be removed in an upcoming release."
-            , E_USER_DEPRECATED
-        );
-
-        $phpVersion = PHP_VERSION_ID;
-        if ($phpVersion <  70205) {
-            $phpVersionString = phpversion();
-            @trigger_error(
-                "This installation of the SDK is using PHP version"
-                .  " {$phpVersionString}, which will be deprecated on August"
-                .  " 15th, 2023.  Please upgrade your PHP version to a minimum of"
-                .  " 7.2.5 before then to continue receiving updates to the AWS"
-                .  " SDK for PHP.  To disable this warning, set"
-                .  " suppress_php_deprecation_warning to true on the client constructor"
-                .  " or set the environment variable AWS_SUPPRESS_PHP_DEPRECATION_WARNING"
-                .  " to true.",
-                E_USER_DEPRECATED
-            );
-        }
     }
 
 

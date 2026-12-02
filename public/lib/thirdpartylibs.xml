@@ -198,12 +198,13 @@
     <version>1.9.0</version>
     <license>BSD</license>
     <repository>https://github.com/simplepie/simplepie</repository>
+    <customised/>
   </library>
   <library>
     <location>tcpdf</location>
     <name>TCPDF</name>
     <description>Class to generate PDF files</description>
-    <version>6.10.0</version>
+    <version>6.11.4</version>
     <license>LGPL</license>
     <licenseversion>3.0-or-later</licenseversion>
     <repository>https://github.com/tecnickcom/TCPDF</repository>
@@ -639,7 +640,7 @@ All rights reserved.</copyright>
     <location>phpxmlrpc</location>
     <name>phpxmlrpc</name>
     <description>A php library for building xml-rpc clients and servers</description>
-    <version>4.11.1</version>
+    <version>4.11.6</version>
     <license>BSD</license>
     <licenseversion>3-Clause</licenseversion>
     <repository>https://github.com/gggeek/phpxmlrpc</repository>
@@ -707,7 +708,7 @@ All rights reserved.</copyright>
     <location>aws-sdk</location>
     <name>AWS SDK for PHP</name>
     <description>The AWS SDK for PHP library</description>
-    <version>3.369.22</version>
+    <version>3.409.1</version>
     <license>Apache</license>
     <licenseversion>2.0</licenseversion>
     <repository>https://github.com/aws/aws-sdk-php</repository>
@@ -716,7 +717,7 @@ All rights reserved.</copyright>
     <location>jmespath</location>
     <name>JMESPath</name>
     <description>The JMESPath library</description>
-    <version>2.9.2</version>
+    <version>2.11.0</version>
     <license>MIT</license>
     <repository>https://github.com/jmespath/jmespath.php</repository>
     <copyrights>
