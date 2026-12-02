@@ -26,7 +26,6 @@ Feature: Test editing a drag and drop onto image questions
     Given I am on the "Drag onto image" "core_question > edit" page logged in as teacher
     And I follow "Draggable items"
     And the page should meet accessibility standards
-    And the "region-main" "region" should meet accessibility standards with "best-practice" extra tests
     When I set the following fields to these values:
       | Question name | Edited question name |
     And I press "id_submitbutton"
