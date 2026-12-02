@@ -153,6 +153,11 @@ abstract class persistent extends moodleform {
         foreach ($mform->_elements as $element) {
             $name = $element->getName();
 
+            if ($name === null) {
+                // Elements without a name cannot be typed.
+                continue;
+            }
+
             if (isset($mform->_types[$name])) {
                 // We already have a PARAM_* type for this field.
                 continue;

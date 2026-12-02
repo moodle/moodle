@@ -194,7 +194,7 @@ class MoodleQuickForm_rubriceditor extends HTML_QuickForm_input {
                 $criterion = array('description' => '', 'levels' => array());
                 $i = 0;
                 // when adding new criterion copy the number of levels and their scores from the last criterion
-                if (!empty($value['criteria'][$lastid]['levels'])) {
+                if ($lastid !== null && !empty($value['criteria'][$lastid]['levels'])) {
                     foreach ($value['criteria'][$lastid]['levels'] as $lastlevel) {
                         $criterion['levels']['NEWID'.($i++)]['score'] = $lastlevel['score'];
                     }
