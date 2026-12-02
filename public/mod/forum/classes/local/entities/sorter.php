@@ -100,7 +100,7 @@ class sorter {
         [$parents, $replies] = array_reduce($items, function($carry, $item) use ($ids) {
             $parentid = ($this->getparentid)($item);
 
-            if (!empty($ids[$parentid])) {
+            if ($parentid !== null && !empty($ids[$parentid])) {
                 // This is a child to another item in the list so add it to the children list.
                 $carry[1][] = $item;
             } else {
