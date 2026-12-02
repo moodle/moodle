@@ -51,6 +51,7 @@ use function PHPUnit\Framework\assertEquals;
 #[\PHPUnit\Framework\Attributes\CoversFunction('get_plugin_list_with_function')]
 #[\PHPUnit\Framework\Attributes\CoversFunction('get_mailer')]
 #[\PHPUnit\Framework\Attributes\CoversFunction('should_vary_by_accept_language')]
+#[\PHPUnit\Framework\Attributes\CoversFunction('get_callable_name')]
 final class moodlelib_test extends \advanced_testcase {
 
     use fake_plugins_test_trait;
@@ -4438,7 +4439,6 @@ EOT;
      * Before PHP 8.5 a closure is named 'Closure::__invoke'. From PHP 8.5 it is named
      * after the closure itself, for example '{closure:class::method():line}'.
      */
-    #[\PHPUnit\Framework\Attributes\CoversFunction('get_callable_name')]
     public function test_get_callable_name_closure(): void {
         $name = get_callable_name(function ($a) {
             return $a;
