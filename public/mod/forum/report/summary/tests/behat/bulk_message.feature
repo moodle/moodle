@@ -9,7 +9,7 @@ Feature: Message users in the summary report
       | username | firstname | lastname | email                |
       | teacher1 | Teacher   | 1        | teacher1@example.com |
       | student1 | Student   | 1        | student1@example.com |
-      | student2 | Student   | 2        | student1@example.com |
+      | student2 | Zoe       | 2        | student2@example.com |
     And the following "courses" exist:
       | fullname | shortname |
       | Course 1 | C1        |
@@ -118,13 +118,13 @@ Feature: Message users in the summary report
     When I am on the forum1 "forum activity" page logged in as teacher1
     And I navigate to "Reports" in current page administration
     And I click on "Select 'Student 1'" "checkbox"
-    And I click on "Select 'Student 2'" "checkbox"
+    And I click on "Select 'Zoe 2'" "checkbox"
     And I click on "Select 'Student 3'" "checkbox"
     And I set the field "With selected users..." to "Send a message"
     And I set the field "bulk-message" to "blah blah"
     And I click on "Send message to 3 people" "button"
     Then I should see "You can't message the following users due to their message preferences"
-    And I should see "Student 1, Student 2"
+    And I should see "Student 1, Zoe 2"
     And I should see "Message sent to 1 of 3 people"
     And I log out
     And I log in as "student3"
