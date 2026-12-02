@@ -278,7 +278,7 @@ class quiz_overview_table extends attempts_report_table {
         $slot = $matches[1];
 
         $question = $this->questions[$slot];
-        if (!isset($this->lateststeps[$attempt->usageid][$slot])) {
+        if ($attempt->usageid === null || !isset($this->lateststeps[$attempt->usageid][$slot])) {
             return '-';
         }
 
