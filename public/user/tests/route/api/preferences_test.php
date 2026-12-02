@@ -16,6 +16,7 @@
 
 namespace core_user\route\api;
 
+use core\router\route_loader_interface;
 use core\tests\router\route_testcase;
 use GuzzleHttp\Psr7\Utils;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -315,9 +316,10 @@ final class preferences_test extends route_testcase {
         set_user_preference('filemanager_recentviewmode', 1);
 
         foreach ([[], ['X-Moodle-Sesskey' => 'invalid']] as $headers) {
-            $response = $this->process_api_request(
-                'POST',
-                '/current/preferences/filemanager_recentviewmode',
+            $response = $this->process_request(
+                method: 'POST',
+                path: '/current/preferences/filemanager_recentviewmode',
+                prefix: route_loader_interface::ROUTE_GROUP_API,
                 headers: $headers,
                 body: Utils::streamFor(json_encode(['value' => 2])),
             );
