@@ -4,9 +4,15 @@
 
 ### Changed
 
+- The `course_summary_exporter` accepts an optional `?int $userid` attribute in its related data structure, to specify for which user course progress should be obtained for (defaults to the current user). A new method on the exporter has been added to additionally facilitate that: `get_course_progress_for_user()`
+
+  For more information see [MDL-89830](https://tracker.moodle.org/browse/MDL-89830)
 - `core_course_get_contents` no longer returns an empty `activitybadge` for modules whose badge has no content. The key is now omitted.
 
   For more information see [MDL-90249](https://tracker.moodle.org/browse/MDL-90249)
+- The `core_course/completion_manual` template no longer sets an `aria-label` on the manual completion button, and only sets a `title` when a teacher has overridden the completion state. The button's accessible name is now its visible label followed by the activity name in visually hidden text. When the button shows "Done", or when a teacher has overridden the completion state, the longer status text is now the button's description: an element with the `hidden` attribute after the button, referenced by `aria-describedby`. Themes that override this template should make the same change, so that the button's name starts with its visible label (WCAG 2.2 SC 2.5.3 Label in Name).
+
+  For more information see [MDL-90539](https://tracker.moodle.org/browse/MDL-90539)
 
 ## 5.3
 

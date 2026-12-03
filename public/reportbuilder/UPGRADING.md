@@ -1,5 +1,13 @@
 # core_reportbuilder (subsystem) Upgrade notes
 
+## 5.3.1+
+
+### Fixed
+
+- Report entity implementations of `get_deprecated_tables` can now return both lists: `['t1', 't2']`, and associative arrays: `['t3' => 't1']` within the same return structure to indicate deprecated tables and optional replacements
+
+  For more information see [MDL-89923](https://tracker.moodle.org/browse/MDL-89923)
+
 ## 5.3
 
 ### Added
