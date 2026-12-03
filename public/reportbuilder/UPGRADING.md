@@ -1,5 +1,44 @@
 # core_reportbuilder (subsystem) Upgrade notes
 
+## 6.0dev
+
+### Removed
+
+- The implementation of the following deprecated column formatter methods has been removed:
+
+  * `completion::get_days`
+  * `enrolment::enrolment_status`
+  * `enrolment::enrolment_values`
+
+  For more information see [MDL-82516](https://tracker.moodle.org/browse/MDL-82516)
+- The implementation of the following deprecated schedule helper methods has been removed:
+
+  * `create_schedule`
+  * `get_report_empty_options`
+  * `get_schedule_report_count`
+  * `send_schedule_message`
+
+  For more information see [MDL-84439](https://tracker.moodle.org/browse/MDL-84439)
+- The implementation of the deprecated renderer `render_new_report_button` method has been removed
+
+  For more information see [MDL-84712](https://tracker.moodle.org/browse/MDL-84712)
+- Support for deprecated table names in the following report entities has been removed:
+
+  * `completion` entity `course_completion` table (use `course_completions` table instead)
+  * `file` entity `context` table
+  * `instance` (tag) entity `context` table
+
+  For more information see [MDL-84713](https://tracker.moodle.org/browse/MDL-84713)
+- The `public/reportbuilder/tests/helpers.php` file, containing aliased `core_reportbuilder_testcase` class, has been removed. Tests should instead use namespaced `core_reportbuilder\tests\core_reportbuilder_testcase` class
+
+  For more information see [MDL-84716](https://tracker.moodle.org/browse/MDL-84716)
+
+### Fixed
+
+- Report entity implementations of `get_deprecated_tables` can now return both lists: `['t1', 't2']`, and associative arrays: `['t3' => 't1']` within the same return structure to indicate deprecated tables and optional replacements
+
+  For more information see [MDL-89923](https://tracker.moodle.org/browse/MDL-89923)
+
 ## 5.3
 
 ### Added

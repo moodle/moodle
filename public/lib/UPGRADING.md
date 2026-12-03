@@ -22,6 +22,28 @@
 - Added `theme_build_editor_css_for_themes()` to `lib/outputlib.php` to build and cache the editor content CSS for themes without changing the theme revisions. The editor content CSS is now cached in the `core/postprocessedcss` cache, using the new `theme_config::get_editor_css_cache_key()`, `theme_config::get_editor_css_cached_content()` and `theme_config::set_editor_css_content_cache()` methods.
 
   For more information see [MDL-90110](https://tracker.moodle.org/browse/MDL-90110)
+- Routes can now opt in to standard pagination which meets the requirements of the REST API Style Guide by using the new `\core\router\schema\collection` attribute.
+  Routes which declare the collection attribute automatically have the `page`, `pageSize` and `sort` query parameters added to their route descriptions and processing.
+  Such routes should return a valid collection response which includes `items` and `pagination` envelope using `\core\router\schema\response\collection_response`.
+
+  For more information see [MDL-90234](https://tracker.moodle.org/browse/MDL-90234)
+- Routes can now opt in to support conditional requests using the new `\core\router\schema\etag` attribute and the new `\core\router\conditional_request` response helper.
+  When a Route adds the `#[etag]` attribute along side the `#[route]` attribute, support for the `ETag`, `If-None-Match` (304 Not Modified) and `If-Match` (412 Precondition Failed) headers is automatically documented in the OpenAPI specification.
+  The `\core\router\conditional_request` helper can be used to generate and check ETags in order to return the appropriate 304 Not Modified response if no change is detected in the response.
+
+  For more information see [MDL-90234](https://tracker.moodle.org/browse/MDL-90234)
+- Moodle now supports fetching the currently logged in user from Dependency Injection using the `\core\current_user` object.
+
+  This class can be used to access the current user object from its `get_user_object(): \stdClass` method.
+
+  It also provides accessors for fetching the id.
+
+  For more information see [MDL-90234](https://tracker.moodle.org/browse/MDL-90234)
+- Moodle now supports fetching the Moodle Database object using a `\core\dml\database_proxy` object.
+
+  This provides full compatibility with the `\moodle_database` object and is injectable at any point in the Moodle instantiation.
+
+  For more information see [MDL-90234](https://tracker.moodle.org/browse/MDL-90234)
 
 ### Changed
 
@@ -54,6 +76,18 @@
 - The group mode icons now have a Font Awesome mapping. The `core:i/groupn`, `core:i/groups` and `core:i/groupv` icons were previously unmapped and rendered as their pix images, and now render as `fa-users-slash`, `fa-users-between-lines` and `fa-users`. The `i/groups` SVG fallback has been updated to match its new glyph.
 
   For more information see [MDL-89321](https://tracker.moodle.org/browse/MDL-89321)
+- PHPUnit teardown now restores the plugin manager's initial cache baseline using `\core\plugin_manager::phpunit_restore()`.
+
+  Calls to `\core\plugin_manager::reset_caches()` continue to fully invalidate plugin manager caches.
+
+  Installed and enabled plugins are loaded lazily from the current configuration, rather than restored from the baseline. Tests that change plugin configuration or discovery state after loading plugin caches should invalidate those caches with `\core\plugin_manager::phpunit_reset()` or `\core\plugin_manager::reset_caches()`.
+
+  Note: This is already performed when calling `\advanced_testcase::add_mocked_plugintype()` and `\advanced_testcase::add_mocked_plugin()`.
+
+  For more information see [MDL-90264](https://tracker.moodle.org/browse/MDL-90264)
+- Cookie-authenticated REST API POST, PUT, PATCH and DELETE requests must include the current session key in the X-Moodle-Sesskey header. Missing or invalid keys receive HTTP 403. Each state-changing subrequest in a batch must include its own header. The @moodle/lms/core/fetch module supplies this header automatically. API key and OAuth2 authentication do not require it. Anonymous requests without a session cookie do not require a session key.
+
+  For more information see [MDL-90728](https://tracker.moodle.org/browse/MDL-90728)
 
 ### Deprecated
 

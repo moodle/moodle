@@ -7,15 +7,24 @@
 - In the `dates` context of `core_courseformat/local/content/cm/activity`, `activitydates` is now the rendered dates component instead of a list of dates. Likewise, the `activitydates` context of the activity header now provides `hasdates` and the rendered `activitydates` component.
 
   For more information see [MDL-87838](https://tracker.moodle.org/browse/MDL-87838)
+- The `course_summary_exporter` accepts an optional `?int $userid` attribute in its related data structure, to specify for which user course progress should be obtained for (defaults to the current user). A new method on the exporter has been added to additionally facilitate that: `get_course_progress_for_user()`
+
+  For more information see [MDL-89830](https://tracker.moodle.org/browse/MDL-89830)
 - `core_course_get_contents` no longer returns an empty `activitybadge` for modules whose badge has no content. The key is now omitted.
 
   For more information see [MDL-90249](https://tracker.moodle.org/browse/MDL-90249)
+- The `core_course/completion_manual` template no longer sets an `aria-label` on the manual completion button, and only sets a `title` when a teacher has overridden the completion state. The button's accessible name is now its visible label followed by the activity name in visually hidden text. When the button shows "Done", or when a teacher has overridden the completion state, the longer status text is now the button's description: an element with the `hidden` attribute after the button, referenced by `aria-describedby`. Themes that override this template should make the same change, so that the button's name starts with its visible label (WCAG 2.2 SC 2.5.3 Label in Name).
+
+  For more information see [MDL-90539](https://tracker.moodle.org/browse/MDL-90539)
 
 ### Deprecated
 
 - The `core_course/activity_date` and `core_course/activity_dates` templates, and the `core_course\output\activity_dates` class, are deprecated and are no longer used by core. The activity dates are now rendered by the `core_course/ActivityDates` React component, using the design system Badge. Use `core_course\output\activity_dates_component` instead, which formats the dates, including the dates relative to another date. Theme overrides of those templates, and of the `core_course/activity_date` block of `core_courseformat/local/content/cm/activity`, are no longer used.
 
   For more information see [MDL-87838](https://tracker.moodle.org/browse/MDL-87838)
+- The `course_summary_exporter::get_course_progress()` method has been deprecated, use the new `::get_course_progress_for_user()` method in it's place
+
+  For more information see [MDL-89830](https://tracker.moodle.org/browse/MDL-89830)
 
 ## 5.3
 

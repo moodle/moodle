@@ -1,5 +1,27 @@
 # mod_forum Upgrade notes
 
+## 6.0dev
+
+### Added
+
+- Added the REST API route `GET /api/rest/v2/mod_forum/forums/{forumId}/discussions` to get the discussions of a forum, with the `sortOrder`, `sortDirection`, `page`, `perPage` and `groupId` query parameters. The route is protected by the new `mod_forum:discussion:read` scope.
+
+  For more information see [MDL-90406](https://tracker.moodle.org/browse/MDL-90406)
+- Added the REST API route `PATCH /api/rest/v2/mod_forum/discussions/{discussionId}` with the body `{"read": true}` to mark all unread posts of a discussion as read for the current user in both automatic and manual read-tracking modes. The route is protected by the new `mod_forum:discussion:read` and `mod_forum:discussion:write` scopes.
+
+  For more information see [MDL-90427](https://tracker.moodle.org/browse/MDL-90427)
+
+### Deprecated
+
+- The following functions in `mod_forum` have been deprecated and moved to the new `\mod_forum\util\read_tracking` class:
+
+  | Function name | Replacement |
+  | ------------- | ----------- |
+  | `forum_tp_mark_posts_read` | `\mod_forum\util\read_tracking::mark_posts_read()` |
+  | `forum_tp_mark_discussion_read` | `\mod_forum\util\read_tracking::mark_discussion_read()` |
+
+  For more information see [MDL-90427](https://tracker.moodle.org/browse/MDL-90427)
+
 ## 5.3
 
 ### Added

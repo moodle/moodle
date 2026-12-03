@@ -1,5 +1,19 @@
 # mod_assign Upgrade notes
 
+## 6.0dev
+
+### Added
+
+- Advanced grading can now be used with multiple markers. Each marker's advanced grading result is saved as their mark. A new `assign::is_using_advanced_grading()` method has been added.
+
+  For more information see [MDL-89410](https://tracker.moodle.org/browse/MDL-89410)
+
+### Changed
+
+- The `mod_assign_save_grade` and `mod_assign_save_grades` web services now throw an `invalid_parameter_exception` when advanced grading data is supplied for an assignment that uses multiple markers. Previously this data was silently ignored.
+
+  For more information see [MDL-89410](https://tracker.moodle.org/browse/MDL-89410)
+
 ## 5.3
 
 ### Added

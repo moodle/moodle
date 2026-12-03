@@ -30,6 +30,28 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - Added `theme_build_editor_css_for_themes()` to `lib/outputlib.php` to build and cache the editor content CSS for themes without changing the theme revisions. The editor content CSS is now cached in the `core/postprocessedcss` cache, using the new `theme_config::get_editor_css_cache_key()`, `theme_config::get_editor_css_cached_content()` and `theme_config::set_editor_css_content_cache()` methods.
 
   For more information see [MDL-90110](https://tracker.moodle.org/browse/MDL-90110)
+- Routes can now opt in to standard pagination which meets the requirements of the REST API Style Guide by using the new `\core\router\schema\collection` attribute.
+  Routes which declare the collection attribute automatically have the `page`, `pageSize` and `sort` query parameters added to their route descriptions and processing.
+  Such routes should return a valid collection response which includes `items` and `pagination` envelope using `\core\router\schema\response\collection_response`.
+
+  For more information see [MDL-90234](https://tracker.moodle.org/browse/MDL-90234)
+- Routes can now opt in to support conditional requests using the new `\core\router\schema\etag` attribute and the new `\core\router\conditional_request` response helper.
+  When a Route adds the `#[etag]` attribute along side the `#[route]` attribute, support for the `ETag`, `If-None-Match` (304 Not Modified) and `If-Match` (412 Precondition Failed) headers is automatically documented in the OpenAPI specification.
+  The `\core\router\conditional_request` helper can be used to generate and check ETags in order to return the appropriate 304 Not Modified response if no change is detected in the response.
+
+  For more information see [MDL-90234](https://tracker.moodle.org/browse/MDL-90234)
+- Moodle now supports fetching the currently logged in user from Dependency Injection using the `\core\current_user` object.
+
+  This class can be used to access the current user object from its `get_user_object(): \stdClass` method.
+
+  It also provides accessors for fetching the id.
+
+  For more information see [MDL-90234](https://tracker.moodle.org/browse/MDL-90234)
+- Moodle now supports fetching the Moodle Database object using a `\core\dml\database_proxy` object.
+
+  This provides full compatibility with the `\moodle_database` object and is injectable at any point in the Moodle instantiation.
+
+  For more information see [MDL-90234](https://tracker.moodle.org/browse/MDL-90234)
 
 #### Changed
 
@@ -62,6 +84,18 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - The group mode icons now have a Font Awesome mapping. The `core:i/groupn`, `core:i/groups` and `core:i/groupv` icons were previously unmapped and rendered as their pix images, and now render as `fa-users-slash`, `fa-users-between-lines` and `fa-users`. The `i/groups` SVG fallback has been updated to match its new glyph.
 
   For more information see [MDL-89321](https://tracker.moodle.org/browse/MDL-89321)
+- PHPUnit teardown now restores the plugin manager's initial cache baseline using `\core\plugin_manager::phpunit_restore()`.
+
+  Calls to `\core\plugin_manager::reset_caches()` continue to fully invalidate plugin manager caches.
+
+  Installed and enabled plugins are loaded lazily from the current configuration, rather than restored from the baseline. Tests that change plugin configuration or discovery state after loading plugin caches should invalidate those caches with `\core\plugin_manager::phpunit_reset()` or `\core\plugin_manager::reset_caches()`.
+
+  Note: This is already performed when calling `\advanced_testcase::add_mocked_plugintype()` and `\advanced_testcase::add_mocked_plugin()`.
+
+  For more information see [MDL-90264](https://tracker.moodle.org/browse/MDL-90264)
+- Cookie-authenticated REST API POST, PUT, PATCH and DELETE requests must include the current session key in the X-Moodle-Sesskey header. Missing or invalid keys receive HTTP 403. Each state-changing subrequest in a batch must include its own header. The @moodle/lms/core/fetch module supplies this header automatically. API key and OAuth2 authentication do not require it. Anonymous requests without a session cookie do not require a session key.
+
+  For more information see [MDL-90728](https://tracker.moodle.org/browse/MDL-90728)
 
 #### Deprecated
 
@@ -102,6 +136,35 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
   For more information see [MDL-89722](https://tracker.moodle.org/browse/MDL-89722)
 
+### core_ai
+
+#### Added
+
+- A new site default setting, `moodlecourse/enableaitools`, controls whether AI tools are available in courses. It appears under Site administration > Courses > Course default settings and takes effect once AI providers and placements are configured. On upgrade it is seeded to Yes, preserving the previous behaviour.
+  Since the course setting 'enableaitools' only appears after placements are configured, the current value of this settings will be used as the 'enableaitools' setting of courses that were last modified before configuring AI placements. After configuring AI placements, it will be used as the default value when editing the settings.
+
+  For more information see [MDL-89330](https://tracker.moodle.org/browse/MDL-89330)
+- Third-party AI provider and placement plugins can now register action classes from any namespace, not only `core_ai\aiactions`. Actions are resolved by their fully-qualified class name, so custom action classes are autoloaded and unambiguously identified. Activity forms resolve action help strings from the action class's component. Custom actions should define `action_<basename>_help` in their component language file, or override `get_language_component()` and `get_help_string_id()`.
+
+  For more information see [MDL-89358](https://tracker.moodle.org/browse/MDL-89358)
+
+#### Changed
+
+- AI actions are now identified by their fully-qualified class name (for example `core_ai\aiactions\generate_text`) instead of their short basename (`generate_text`). This affects:
+
+  * the `ai_action_register.actionname` database field, which has been widened from 100 to 255 characters
+  * AI placement configuration keys
+  * the value returned by `response_base::get_actionname()`
+  * the `plugin` parameter of the external function `core_ai_set_action`, which now contains the fully-qualified class name after the plugin name
+
+  `\core_ai\manager::set_action_state()` now requires the fully-qualified class name via its renamed `$actionclass` parameter, and throws a coding_exception when given an invalid class name. AI provider instance `actionconfig` keys already used fully-qualified class names before this change and do not require migration.
+
+  Existing `ai_action_register` records, AI placement configuration, and course module `enabledaiactions` configuration are migrated automatically during upgrade.
+
+  Third-party providers and placements using hard-coded action basenames will break unless updated: SQL queries against `ai_action_register.actionname` will no longer match migrated records, and placement `get_config()`/`set_config()` calls using legacy basename keys will no longer resolve. Placement action states are now stored in the `enabledactions` JSON configuration, keyed by fully-qualified class name. Provider `actionconfig` arrays must continue to use fully-qualified class names as keys.
+
+  For more information see [MDL-89358](https://tracker.moodle.org/browse/MDL-89358)
+
 ### core_completion
 
 #### Fixed
@@ -117,15 +180,24 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - In the `dates` context of `core_courseformat/local/content/cm/activity`, `activitydates` is now the rendered dates component instead of a list of dates. Likewise, the `activitydates` context of the activity header now provides `hasdates` and the rendered `activitydates` component.
 
   For more information see [MDL-87838](https://tracker.moodle.org/browse/MDL-87838)
+- The `course_summary_exporter` accepts an optional `?int $userid` attribute in its related data structure, to specify for which user course progress should be obtained for (defaults to the current user). A new method on the exporter has been added to additionally facilitate that: `get_course_progress_for_user()`
+
+  For more information see [MDL-89830](https://tracker.moodle.org/browse/MDL-89830)
 - `core_course_get_contents` no longer returns an empty `activitybadge` for modules whose badge has no content. The key is now omitted.
 
   For more information see [MDL-90249](https://tracker.moodle.org/browse/MDL-90249)
+- The `core_course/completion_manual` template no longer sets an `aria-label` on the manual completion button, and only sets a `title` when a teacher has overridden the completion state. The button's accessible name is now its visible label followed by the activity name in visually hidden text. When the button shows "Done", or when a teacher has overridden the completion state, the longer status text is now the button's description: an element with the `hidden` attribute after the button, referenced by `aria-describedby`. Themes that override this template should make the same change, so that the button's name starts with its visible label (WCAG 2.2 SC 2.5.3 Label in Name).
+
+  For more information see [MDL-90539](https://tracker.moodle.org/browse/MDL-90539)
 
 #### Deprecated
 
 - The `core_course/activity_date` and `core_course/activity_dates` templates, and the `core_course\output\activity_dates` class, are deprecated and are no longer used by core. The activity dates are now rendered by the `core_course/ActivityDates` React component, using the design system Badge. Use `core_course\output\activity_dates_component` instead, which formats the dates, including the dates relative to another date. Theme overrides of those templates, and of the `core_course/activity_date` block of `core_courseformat/local/content/cm/activity`, are no longer used.
 
   For more information see [MDL-87838](https://tracker.moodle.org/browse/MDL-87838)
+- The `course_summary_exporter::get_course_progress()` method has been deprecated, use the new `::get_course_progress_for_user()` method in it's place
+
+  For more information see [MDL-89830](https://tracker.moodle.org/browse/MDL-89830)
 
 ### core_courseformat
 
@@ -173,6 +245,59 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
   For more information see [MDL-86636](https://tracker.moodle.org/browse/MDL-86636)
 
+### core_grading
+
+#### Added
+
+- Grading controllers can now support multiple raters, where each rater has their own current grading instance for an item. This is disabled by default and is enabled with `gradingform_controller::set_allow_multiple_raters()`.
+
+  For more information see [MDL-89410](https://tracker.moodle.org/browse/MDL-89410)
+
+#### Changed
+
+- When multiple raters are allowed, `gradingform_controller::get_current_instance()` now only returns the instance belonging to the given rater.
+
+  For more information see [MDL-89410](https://tracker.moodle.org/browse/MDL-89410)
+
+### core_reportbuilder
+
+#### Removed
+
+- The implementation of the following deprecated column formatter methods has been removed:
+
+  * `completion::get_days`
+  * `enrolment::enrolment_status`
+  * `enrolment::enrolment_values`
+
+  For more information see [MDL-82516](https://tracker.moodle.org/browse/MDL-82516)
+- The implementation of the following deprecated schedule helper methods has been removed:
+
+  * `create_schedule`
+  * `get_report_empty_options`
+  * `get_schedule_report_count`
+  * `send_schedule_message`
+
+  For more information see [MDL-84439](https://tracker.moodle.org/browse/MDL-84439)
+- The implementation of the deprecated renderer `render_new_report_button` method has been removed
+
+  For more information see [MDL-84712](https://tracker.moodle.org/browse/MDL-84712)
+- Support for deprecated table names in the following report entities has been removed:
+
+  * `completion` entity `course_completion` table (use `course_completions` table instead)
+  * `file` entity `context` table
+  * `instance` (tag) entity `context` table
+
+  For more information see [MDL-84713](https://tracker.moodle.org/browse/MDL-84713)
+- The `public/reportbuilder/tests/helpers.php` file, containing aliased `core_reportbuilder_testcase` class, has been removed. Tests should instead use namespaced `core_reportbuilder\tests\core_reportbuilder_testcase` class
+
+  For more information see [MDL-84716](https://tracker.moodle.org/browse/MDL-84716)
+
+#### Fixed
+
+- Report entity implementations of `get_deprecated_tables` can now return both lists: `['t1', 't2']`, and associative arrays: `['t3' => 't1']` within the same return structure to indicate deprecated tables and optional replacements
+
+  For more information see [MDL-89923](https://tracker.moodle.org/browse/MDL-89923)
+
 ### core_user
 
 #### Added
@@ -180,6 +305,14 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - A new hook, \core_user\hook\before_deletion_confirmation_html_generation, has been added to allow plugins to extend user deletion confirmation messaging. The hook is dispatched by \core\user::get_deletion_confirmation_text(). Plugins can append HTML to the confirmation dialog by registering a callback in db/hooks.php and calling $hook->add_html($html).
 
   For more information see [MDL-62843](https://tracker.moodle.org/browse/MDL-62843)
+
+### auth_ldap
+
+#### Changed
+
+- LDAP user passwords are no longer cached in the Moodle database by default, and the "Prevent password caching" (preventpassindb) setting has been removed from the admin interface. New sites default to no caching. Existing sites keep their current value. To change it, set `$CFG->forced_plugin_settings = ["auth_ldap" => ["preventpassindb" => 1]];` in config.php (use 0 to allow caching), or use `admin/cli/cfg.php --component=auth_ldap --name=preventpassindb --set=1`.
+
+  For more information see [MDL-84949](https://tracker.moodle.org/browse/MDL-84949)
 
 ### enrol_database
 
@@ -197,6 +330,42 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - The `dbsybasequoting` admin setting has been removed, since it was only ever used by the now-deprecated `db_addslashes()` method. Any stored value is deleted on upgrade.
 
   For more information see [MDL-90353](https://tracker.moodle.org/browse/MDL-90353)
+
+### mod_assign
+
+#### Added
+
+- Advanced grading can now be used with multiple markers. Each marker's advanced grading result is saved as their mark. A new `assign::is_using_advanced_grading()` method has been added.
+
+  For more information see [MDL-89410](https://tracker.moodle.org/browse/MDL-89410)
+
+#### Changed
+
+- The `mod_assign_save_grade` and `mod_assign_save_grades` web services now throw an `invalid_parameter_exception` when advanced grading data is supplied for an assignment that uses multiple markers. Previously this data was silently ignored.
+
+  For more information see [MDL-89410](https://tracker.moodle.org/browse/MDL-89410)
+
+### mod_forum
+
+#### Added
+
+- Added the REST API route `GET /api/rest/v2/mod_forum/forums/{forumId}/discussions` to get the discussions of a forum, with the `sortOrder`, `sortDirection`, `page`, `perPage` and `groupId` query parameters. The route is protected by the new `mod_forum:discussion:read` scope.
+
+  For more information see [MDL-90406](https://tracker.moodle.org/browse/MDL-90406)
+- Added the REST API route `PATCH /api/rest/v2/mod_forum/discussions/{discussionId}` with the body `{"read": true}` to mark all unread posts of a discussion as read for the current user in both automatic and manual read-tracking modes. The route is protected by the new `mod_forum:discussion:read` and `mod_forum:discussion:write` scopes.
+
+  For more information see [MDL-90427](https://tracker.moodle.org/browse/MDL-90427)
+
+#### Deprecated
+
+- The following functions in `mod_forum` have been deprecated and moved to the new `\mod_forum\util\read_tracking` class:
+
+  | Function name | Replacement |
+  | ------------- | ----------- |
+  | `forum_tp_mark_posts_read` | `\mod_forum\util\read_tracking::mark_posts_read()` |
+  | `forum_tp_mark_discussion_read` | `\mod_forum\util\read_tracking::mark_discussion_read()` |
+
+  For more information see [MDL-90427](https://tracker.moodle.org/browse/MDL-90427)
 
 ### qtype
 
@@ -224,6 +393,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - The contents of the top navbar are now capped at `$navbar-content-maxwidth` (1440px by default) and centred, while the navbar background and bottom border still span the full window. The cap applies to the new `.navbar-content` class on the navbar's inner container in the `theme_boost/navbar` and `theme_boost/navbar-secure` templates. Child themes can set `$navbar-content-maxwidth: none` to restore the full-width layout.
 
   For more information see [MDL-89293](https://tracker.moodle.org/browse/MDL-89293)
+- Styles previously referring to the `$primary-light-background` variable should now instead use `var(--#{$prefix}primary-light-bg)`, ensuring the layout is responsive to the current page colour mode (e.g. dark mode)
+
+  For more information see [MDL-90665](https://tracker.moodle.org/browse/MDL-90665)
 
 #### Changed
 
@@ -251,6 +423,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 #### Deprecated
 
+- `.accesshide` has now been deprecated. Please use Bootstrap's `.visually-hidden` class instead.
+
+  For more information see [MDL-87345](https://tracker.moodle.org/browse/MDL-87345)
 - The `$courseindex-item-radius` no longer changes the course index rows. The `$courseindex-item-padding-y` and `$courseindex-item-padding-x` SCSS variables are deprecated. The course index no longer uses them. They are kept in `deprecated.scss` so that themes that read them still compile, and will be removed in a future version.
 
   For more information see [MDL-87829](https://tracker.moodle.org/browse/MDL-87829)

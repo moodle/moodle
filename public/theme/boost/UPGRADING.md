@@ -10,6 +10,9 @@
 - The contents of the top navbar are now capped at `$navbar-content-maxwidth` (1440px by default) and centred, while the navbar background and bottom border still span the full window. The cap applies to the new `.navbar-content` class on the navbar's inner container in the `theme_boost/navbar` and `theme_boost/navbar-secure` templates. Child themes can set `$navbar-content-maxwidth: none` to restore the full-width layout.
 
   For more information see [MDL-89293](https://tracker.moodle.org/browse/MDL-89293)
+- Styles previously referring to the `$primary-light-background` variable should now instead use `var(--#{$prefix}primary-light-bg)`, ensuring the layout is responsive to the current page colour mode (e.g. dark mode)
+
+  For more information see [MDL-90665](https://tracker.moodle.org/browse/MDL-90665)
 
 ### Changed
 
@@ -37,6 +40,9 @@
 
 ### Deprecated
 
+- `.accesshide` has now been deprecated. Please use Bootstrap's `.visually-hidden` class instead.
+
+  For more information see [MDL-87345](https://tracker.moodle.org/browse/MDL-87345)
 - The `$courseindex-item-radius` no longer changes the course index rows. The `$courseindex-item-padding-y` and `$courseindex-item-padding-x` SCSS variables are deprecated. The course index no longer uses them. They are kept in `deprecated.scss` so that themes that read them still compile, and will be removed in a future version.
 
   For more information see [MDL-87829](https://tracker.moodle.org/browse/MDL-87829)
