@@ -29,9 +29,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$version  = 2024100716.03;              // 20241007      = branching date YYYYMMDD - do not modify!
+$version  = 2024100717.00;              // 20241007      = branching date YYYYMMDD - do not modify!
                                         //         RR    = release increments - 00 in DEV branches.
                                         //           .XX = incremental changes.
-$release  = '4.5.16+ (Build: 20261203)';    // Human-friendly version name
+$release  = '4.5.17 (Build: 20261207)';    // Human-friendly version name
 $branch   = '405';                      // This version's branch.
 $maturity = MATURITY_STABLE;            // This version's maturity level.
