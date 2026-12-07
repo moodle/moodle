@@ -35,6 +35,7 @@ use core\router\middleware\{
     moodle_bootstrap_middleware,
     moodle_scope_attribute_middleware,
     moodle_route_attribute_middleware,
+    no_debug_display_middleware,
     uri_normalisation_middleware,
     validation_middleware,
 };
@@ -200,6 +201,9 @@ class router {
         // This must be processed after the Routing Middleware has been processed on the request.
         $this->app->add(di::get(moodle_scope_attribute_middleware::class));
 
+        // Suppress debug output for the matched route before loading attributes or bootstrapping Moodle.
+        $this->app->add(di::get(no_debug_display_middleware::class));
+
         // Add the Routing Middleware as one of the outer-most middleware.
         // This allows the Route to be accessed before it is handled.
         // See https://www.slimframework.com/docs/v4/cookbook/retrieving-current-route.html for further information.
@@ -265,6 +269,21 @@ class router {
                 route_loader_interface::ROUTE_GROUP_SHORTLINK => array_walk($collection, [$this, 'configure_shortlink_route']),
                 default => null,
             };
+        }
+
+        $nodebugcollections = [
+            $routegroups[route_loader_interface::ROUTE_GROUP_API] ?? null,
+            $routegroups[route_loader_interface::ROUTE_GROUP_SHIM] ?? null,
+            ...($routegroups[route_loader_interface::ROUTE_GROUP_SHORTLINK] ?? []),
+            $routegroups[route_loader_interface::ROUTE_BATCH_API] ?? null,
+        ];
+        foreach ($this->app->getRouteCollector()->getRoutes() as $route) {
+            foreach ([$route, ...$route->getGroups()] as $collection) {
+                if (in_array($collection, $nodebugcollections, true)) {
+                    $route->setArgument(no_debug_display_middleware::class, '1');
+                    break;
+                }
+            }
         }
     }
 

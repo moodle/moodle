@@ -469,4 +469,51 @@ final class router_test extends route_testcase {
             500,
         ];
     }
+
+    /**
+     * Debugging is not displayed on routes whose output must not be broken by it.
+     *
+     * @param string $method
+     * @param string $path
+     * @param bool $expected Whether debugging may be displayed after the request
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('debug_display_provider')]
+    public function test_debug_display(string $method, string $path, bool $expected): void {
+        global $CFG;
+
+        $this->resetAfterTest();
+        $CFG->debugdisplay = 1;
+        ini_set('display_errors', '1');
+
+        $beforebootstrap = null;
+        $bootstrap = $this->getMockBuilder(\core\router\middleware\moodle_bootstrap_middleware::class)
+            ->onlyMethods(['load_full_moodle'])
+            ->getMock();
+        $bootstrap->expects($this->once())
+            ->method('load_full_moodle')
+            ->willReturnCallback(function () use (&$beforebootstrap): void {
+                $beforebootstrap = [debug::should_display_debugging(), ini_get('display_errors')];
+            });
+        di::set(\core\router\middleware\moodle_bootstrap_middleware::class, $bootstrap);
+
+        $this->get_app()->handle($this->create_request($method, $path, ''));
+
+        $this->assertSame([$expected, $expected ? '1' : '0'], $beforebootstrap);
+        $this->assertSame($expected, debug::should_display_debugging());
+        $this->assertSame(1, $CFG->debugdisplay);
+    }
+
+    /**
+     * Data provider for test_debug_display.
+     *
+     * @return \Generator
+     */
+    public static function debug_display_provider(): \Generator {
+        yield 'REST API' => ['GET', '/api/rest/v2/core/strings/en/core/yes', false];
+        yield 'Batch' => ['POST', '/api/$batch', false];
+        yield 'Shim' => ['GET', '/lib/exampleshimroute.php', false];
+        yield 'Shortlink' => ['GET', '/s/abcdef', false];
+        yield 'Page' => ['GET', '/core/check/controller/test', true];
+        yield 'OAuth2' => ['POST', '/oauth2/token', true];
+    }
 }
