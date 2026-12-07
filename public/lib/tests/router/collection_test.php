@@ -286,7 +286,7 @@ final class collection_test extends route_testcase {
     public function test_collection_object_openapi_schema(): void {
         $schema = new \core\router\schema\objects\collection_object(
             new \core\router\schema\objects\schema_object([
-                'id' => new \core\router\schema\objects\scalar_type(\core\param::INT),
+                'id' => new \core\router\schema\objects\scalar_type(\core\param::INT, required: true),
             ]),
         );
         $api = new \core\router\schema\specification();
