@@ -55,7 +55,7 @@ class scalar_type extends type_base {
         $data = $this->get_schema_from_type($this->type);
         if (!empty($this->description)) {
             $data->description = $this->description;
-	}
+    }
         if (!$this->required) {
             // This field is optional - add the `null` type to the schema.
             $data->type = [$data->type, "null"];
