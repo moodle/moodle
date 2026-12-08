@@ -1,5 +1,19 @@
 # core (subsystem) Upgrade notes
 
+## 5.2.6+
+
+### Added
+
+- Two new Behat steps simulate fullscreen: `"<element>" "<selector>" is shown in fullscreen` and `I leave fullscreen`. WebDriver cannot request real fullscreen without a user gesture, so these steps make the page report an element as fullscreen, and fire the events the Fullscreen API fires on entry and exit.
+
+  For more information see [MDL-85151](https://tracker.moodle.org/browse/MDL-85151)
+
+### Fixed
+
+- A `\core\exception\required_capability_exception` thrown by a REST API route now returns a 403 response instead of a 500.
+
+  For more information see [MDL-90873](https://tracker.moodle.org/browse/MDL-90873)
+
 ## 5.2.6
 
 ### Changed
