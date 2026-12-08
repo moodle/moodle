@@ -19,6 +19,14 @@
   * `send_schedule_message`
 
   For more information see [MDL-84439](https://tracker.moodle.org/browse/MDL-84439)
+- The implementation of the following deprecated filter manager helper methods has been removed:
+
+  * `get_all_for_user`
+  * `merge`
+  * `reset_all`
+  * `reset_single`
+
+  For more information see [MDL-84711](https://tracker.moodle.org/browse/MDL-84711)
 - The implementation of the deprecated renderer `render_new_report_button` method has been removed
 
   For more information see [MDL-84712](https://tracker.moodle.org/browse/MDL-84712)

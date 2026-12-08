@@ -18,6 +18,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - Add support for deprecation of API routes
 
   For more information see [MDL-82652](https://tracker.moodle.org/browse/MDL-82652)
+- Two new Behat steps simulate fullscreen: `"<element>" "<selector>" is shown in fullscreen` and `I leave fullscreen`. WebDriver cannot request real fullscreen without a user gesture, so these steps make the page report an element as fullscreen, and fire the events the Fullscreen API fires on entry and exit.
+
+  For more information see [MDL-85151](https://tracker.moodle.org/browse/MDL-85151)
 - The behat steps `following "..." should download a file that:` and `following "..." in the "..." "..." should download a file that:` now accept an optional selector type, so a download can be triggered from any element, not just a link. For example: `following "Export as Moodle XML" "button" in the "#bulkactionsui-container" "css_element" should download a file that:`. Anything that submits a form is supported, and the form data is sent with the request as the browser would send it.
 
   For more information see [MDL-86636](https://tracker.moodle.org/browse/MDL-86636)
@@ -30,6 +33,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - Added `theme_build_editor_css_for_themes()` to `lib/outputlib.php` to build and cache the editor content CSS for themes without changing the theme revisions. The editor content CSS is now cached in the `core/postprocessedcss` cache, using the new `theme_config::get_editor_css_cache_key()`, `theme_config::get_editor_css_cached_content()` and `theme_config::set_editor_css_content_cache()` methods.
 
   For more information see [MDL-90110](https://tracker.moodle.org/browse/MDL-90110)
+- A new \core\debug class lets code decide during the request whether debugging may be displayed, instead of defining NO_DEBUG_DISPLAY before config.php. Call \core\debug::set_display_debugging(false) to send debugging and PHP errors to the error log. This is a request-level display veto, not a replacement for the site's debugging configuration. Passing true clears the veto but does not enable diagnostics or restore PHP error settings.
+
+  For more information see [MDL-90166](https://tracker.moodle.org/browse/MDL-90166)
 - Routes can now opt in to standard pagination which meets the requirements of the REST API Style Guide by using the new `\core\router\schema\collection` attribute.
   Routes which declare the collection attribute automatically have the `page`, `pageSize` and `sort` query parameters added to their route descriptions and processing.
   Such routes should return a valid collection response which includes `items` and `pagination` envelope using `\core\router\schema\response\collection_response`.
@@ -135,6 +141,12 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - The long-deprecated `$CFG->httpswwwroot` has been removed. It has been an alias for `$CFG->wwwroot` since Moodle 3.4, and any remaining usage in third-party code should be replaced with `$CFG->wwwroot`
 
   For more information see [MDL-89722](https://tracker.moodle.org/browse/MDL-89722)
+
+#### Fixed
+
+- A `\core\exception\required_capability_exception` thrown by a REST API route now returns a 403 problem response instead of a 500.
+
+  For more information see [MDL-90873](https://tracker.moodle.org/browse/MDL-90873)
 
 ### core_ai
 
@@ -278,6 +290,14 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
   * `send_schedule_message`
 
   For more information see [MDL-84439](https://tracker.moodle.org/browse/MDL-84439)
+- The implementation of the following deprecated filter manager helper methods has been removed:
+
+  * `get_all_for_user`
+  * `merge`
+  * `reset_all`
+  * `reset_single`
+
+  For more information see [MDL-84711](https://tracker.moodle.org/browse/MDL-84711)
 - The implementation of the deprecated renderer `render_new_report_button` method has been removed
 
   For more information see [MDL-84712](https://tracker.moodle.org/browse/MDL-84712)
