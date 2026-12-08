@@ -62,6 +62,7 @@ $string['pathsunsecuredataroot'] = 'Lokalizacja głównego katalogu danych nie j
 $string['pathswrongadmindir'] = 'Katalog admin nie istnieje';
 $string['phpextension'] = 'rozszerzenie PHP {$a}';
 $string['phpversion'] = 'Wersja PHP';
+$string['webserverconfigproblemdescription'] = 'Serwer WWW nie jest skonfigurowany tak, aby blokować dostęp do plików spoza katalogu /public. Informacje o prawidłowej konfiguracji serwera znajdziesz w dokumentacji <a href="https://docs.moodle.org/en/Upgrading#Code_directories_restructure">Aktualizacja – zmiana struktury katalogów kodu</a>. Po wprowadzeniu zmian <a href="{$a}">otwórz ponownie katalog główny witryny</a>.';
 $string['webservernotconfigured'] = 'Serwer WWW nie został skonfigurowany';
 $string['welcomep10'] = '{$a->installername} ({$a->installerversion})';
 $string['welcomep20'] = 'Widzisz tę stronę, ponieważ pomyślnie zainstalowałeś i uruchomiłeś pakiet <strong>{$a->packname} {$a->packversion</strong> na swoim komputerze. Gratulacje!';
