@@ -66,6 +66,8 @@ $string['pathsunsecuredataroot'] = 'Umiestnenie dátového adresára nie je bezp
 $string['pathswrongadmindir'] = 'Administrátorský adresár neexistuje';
 $string['phpextension'] = 'Rozšírenie PHP {$a}';
 $string['phpversion'] = 'Verzia PHP';
+$string['webserverconfigproblemdescription'] = 'Váš webový server nie je nakonfigurovaný tak, aby zabránil prístupu k súborom mimo adresára /public. Podrobnosti o správnej konfigurácii webového servera nájdete v dokumentácii <a href="https://docs.moodle.org/en/Upgrading#Code_directories_restructure">Upgrading - Code directories restructure</a>. Po zmene konfigurácie <a href="{$a}">znova navštívte koreňový adresár webu</a>.';
+$string['webservernotconfigured'] = 'Webový server nie je nakonfigurovaný';
 $string['welcomep10'] = '{$a->installername} ({$a->installerversion})';
 $string['welcomep20'] = 'Podarilo so vám úspešne nainštalovať a spustiť balíček <strong>{$a->packname} {$a->packversion}</strong>. Gratulujeme!';
 $string['welcomep30'] = 'Táto verzia <strong>{$a->installername}</strong> obsahuje aplikáciu k vytvoreniu prostredia, v ktorom bude prevádzkovaný váš <strong>Moodle</strong>. Menovite sa jedná o:';
