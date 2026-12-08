@@ -4,6 +4,7 @@ import { DropdownTriggerProps } from './DropdownTrigger';
 type IconElement = ReactElement<'i' | 'svg'>;
 type CustomTriggerProps = React.HTMLProps<HTMLElement> & RefAttributes<HTMLElement>;
 type CustomTriggerElement = ReactElement<CustomTriggerProps>;
+/** Value shared by a Dropdown with its items for keyboard navigation and item interaction props. */
 export interface DropdownContextValue {
     /** Merge Floating UI item-interaction props with the caller's own props. */
     getItemProps: (userProps?: React.HTMLProps<HTMLElement>) => Record<string, unknown>;
@@ -11,6 +12,7 @@ export interface DropdownContextValue {
      *  any arrow-key movement. Items set their tabIndex based on this value. */
     activeIndex: number | null;
 }
+/** Context providing a Dropdown's item interaction state to its items. */
 export declare const DropdownContext: import('react').Context<DropdownContextValue | null>;
 /**
  * Returns the nearest Dropdown's item-interaction helpers.
@@ -18,6 +20,7 @@ export declare const DropdownContext: import('react').Context<DropdownContextVal
  * standalone story usage).
  */
 export declare function useDropdownContext(): DropdownContextValue;
+/** Props for DropdownMenu. */
 export type DropdownMenuProps = HTMLAttributes<HTMLDivElement>;
 /**
  * Dropdown.menu — the panel that hosts Dropdown items.
@@ -28,6 +31,7 @@ export type DropdownMenuProps = HTMLAttributes<HTMLDivElement>;
  * DropdownItemCustom children.
  */
 export declare const DropdownMenu: import('react').ForwardRefExoticComponent<DropdownMenuProps & RefAttributes<HTMLDivElement>>;
+/** Props for Dropdown. */
 export interface DropdownProps extends HTMLAttributes<HTMLDivElement> {
     /** Trigger label. Must be a caller-supplied translated string. Required
      *  unless `trigger` is provided. */
@@ -55,7 +59,12 @@ export interface DropdownProps extends HTMLAttributes<HTMLDivElement> {
     trigger?: CustomTriggerElement;
     /** Controlled open state; leave undefined for uncontrolled behavior. */
     open?: boolean;
+    /**
+     * Initial open state when uncontrolled.
+     * @default false
+     */
     defaultOpen?: boolean;
+    /** Called with the next open state whenever the menu opens or closes. */
     onOpenChange?: (open: boolean) => void;
     /** Menu placement relative to the trigger. Defaults to 'bottom-start'.
      *  flip() will invert to the opposite side when space is insufficient. */
@@ -69,5 +78,6 @@ export interface DropdownProps extends HTMLAttributes<HTMLDivElement> {
     /** Menu content (Dropdown item components). */
     children?: ReactNode;
 }
+/** Root of a Dropdown: a trigger that opens a floating menu of items, with controlled or uncontrolled open state. Compose with DropdownMenu and the DropdownItem* components; use Tooltip for non-interactive hints. */
 export declare const Dropdown: import('react').ForwardRefExoticComponent<DropdownProps & RefAttributes<HTMLDivElement>>;
 export {};

@@ -1,4 +1,5 @@
 import { AnchorHTMLAttributes } from 'react';
+/** Props for NavPill. */
 export interface NavPillProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'aria-current' | 'aria-disabled' | 'role'> {
     /**
      * Visible label text. Must be a caller-supplied translated string.
@@ -18,4 +19,5 @@ export interface NavPillProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElemen
      */
     disabled?: boolean;
 }
+/** Pill-shaped navigation link that shows whether it is the current destination. Use for primary or sectional navigation; use Link for in-content links. */
 export declare const NavPill: import('react').ForwardRefExoticComponent<NavPillProps & import('react').RefAttributes<HTMLAnchorElement>>;

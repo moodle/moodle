@@ -25,6 +25,7 @@ export type DropdownItemActionLinkProps = DropdownItemActionCommonProps & Omit<A
     /** When provided, the item renders as an `<a>` element instead of `<button>`. Suppressed when `disabled` is true. */
     href: string;
 };
+/** Props for DropdownItemAction: button mode or link mode, chosen by whether `href` is provided. */
 export type DropdownItemActionProps = DropdownItemActionButtonProps | DropdownItemActionLinkProps;
 /**
  * Dropdown.item.action — a command row inside a Dropdown menu. Activating it

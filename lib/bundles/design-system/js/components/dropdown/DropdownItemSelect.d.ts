@@ -1,5 +1,6 @@
 import { ButtonHTMLAttributes } from 'react';
 import { IconElement } from './dropdownItemUtils';
+/** Props for DropdownItemSelect. */
 export interface DropdownItemSelectProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     /** Visible label text. Must be a caller-supplied translated string. */
     label: string;

@@ -1,5 +1,6 @@
 import { ComponentPropsWithoutRef } from 'react';
 import { PageLabelFormatter } from './pagination.helpers';
+/** Props for Pagination. */
 export interface PaginationProps extends ComponentPropsWithoutRef<'nav'> {
     /** Total number of pages */
     totalPages: number;
@@ -29,4 +30,5 @@ export interface PaginationProps extends ComponentPropsWithoutRef<'nav'> {
     /** Disables all interactive elements, preventing focus, hover, and page-change events. */
     disabled?: boolean;
 }
-export declare const Pagination: ({ totalPages, currentPage, onPageChange, ariaLabel, previousPageLabel, nextPageLabel, pageLabelFormatter, variant, disabled, className, ...props }: PaginationProps) => import("react").JSX.Element | null;
+/** Controls for moving between pages of a long list or result set, either with numbered pages (`full`) or previous/next only (`grouped`). For showing location in a site hierarchy use Breadcrumb. */
+export declare const Pagination: ({ totalPages, currentPage, onPageChange, ariaLabel, previousPageLabel, nextPageLabel, pageLabelFormatter, variant, disabled, className, ...props }: PaginationProps) => import('react').JSX.Element | null;

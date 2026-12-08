@@ -1,4 +1,5 @@
 import { InputHTMLAttributes } from 'react';
+/** Props for Checkbox. */
 export interface CheckboxProps extends InputHTMLAttributes<HTMLInputElement> {
     /** Visible label text. When hideLabel is true this also serves as the aria-label fallback
      *  if no explicit aria-label prop is provided. */
@@ -20,4 +21,5 @@ export interface CheckboxProps extends InputHTMLAttributes<HTMLInputElement> {
      *  Hidden when hideLabel is true. */
     supportingText?: string;
 }
+/** Labelled checkbox for selecting zero or more independent options, with optional indeterminate state. For exactly one choice from a set use Radio; for an immediate on/off setting use Switch. */
 export declare const Checkbox: import('react').ForwardRefExoticComponent<CheckboxProps & import('react').RefAttributes<HTMLInputElement>>;

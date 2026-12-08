@@ -1,10 +1,12 @@
 import { ComponentPropsWithoutRef } from 'react';
+/** A single entry in a Breadcrumb trail. */
 export interface BreadcrumbItem {
     /** Visible label text. Must be a caller-supplied translated string. */
     label: string;
     /** Destination URL for this breadcrumb item. Omit or leave undefined for the current page. */
     href?: string;
 }
+/** Props for Breadcrumb. */
 export interface BreadcrumbProps extends ComponentPropsWithoutRef<'nav'> {
     /**
      * Ordered list of breadcrumb items from root to current page.
@@ -24,4 +26,5 @@ export interface BreadcrumbProps extends ComponentPropsWithoutRef<'nav'> {
      */
     overflowAriaLabel?: string;
 }
-export declare const Breadcrumb: ({ items, ariaLabel, overflowAriaLabel, className, ...props }: BreadcrumbProps) => import("react").JSX.Element | null;
+/** Navigation trail showing the current page's position in the site hierarchy, collapsing long trails behind an overflow button. Use for hierarchical location; use Pagination for moving through a sequence of pages. */
+export declare const Breadcrumb: ({ items, ariaLabel, overflowAriaLabel, className, ...props }: BreadcrumbProps) => import('react').JSX.Element | null;
