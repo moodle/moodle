@@ -1,0 +1,300 @@
+.mds-btn.btn.mds-btn--icon-only.mds-btn--size-sm.mds-field-info-button {
+  padding: 0;
+}
+
+.mds-btn.btn.mds-btn--icon-only.mds-btn--size-sm.mds-field-info-button i,
+.mds-btn.btn.mds-btn--icon-only.mds-btn--size-sm.mds-field-info-button svg {
+  inline-size: var(--mds-icons-xs);
+  block-size: var(--mds-icons-xs);
+  font-size: var(--mds-icons-xs);
+}
+/* ==========================================================================
+   Select component
+   Native <select> built on Bootstrap's .form-select. Field chrome lives on the
+   <select> itself (like Textarea) so the entire box is the native hit target;
+   the chevron and invalid icon are decorative overlays with
+   pointer-events: none. All values use --mds-* tokens bound in Figma
+   (Select, node 15857:3800) unless commented as Figma-fixed.
+   ========================================================================== */
+
+/* --- Wrapper ---------------------------------------------------------------- */
+
+.mds-select[class] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mds-spacing-xxs);
+
+  font-family: var(--mds-font-family-base);
+  font-size: var(--mds-font-size-paragraph-small);
+  font-weight: var(--mds-font-weight-regular);
+}
+
+/* --- Label ------------------------------------------------------------------ */
+
+.mds-select[class] .mds-select-label-row {
+  display: flex;
+  align-items: center;
+  min-block-size: 16px; /* Figma defines the label row min height as fixed 16px. */
+  gap: var(--mds-spacing-xxs);
+}
+
+.mds-select[class] .mds-select-label {
+  /* Reset Bootstrap's form-label bottom margin — the wrapper gap owns spacing. */
+  margin-block-end: 0;
+
+  display: flex;
+  align-items: center;
+  gap: var(--mds-spacing-xxs);
+
+  font-size: var(--mds-font-size-paragraph-small);
+  font-weight: var(--mds-font-weight-medium);
+  line-height: var(--mds-line-height-paragraph-xs);
+  letter-spacing: var(--mds-letter-spacing-default);
+  color: var(--mds-text-subtle);
+}
+
+.mds-select[class] .mds-select-required {
+  color: var(--mds-text-danger);
+  font-size: var(--mds-font-size-paragraph-small);
+  font-weight: var(--mds-font-weight-medium);
+}
+
+/* --- Field ------------------------------------------------------------------ */
+
+/* Positioning context for the decorative icon overlay. */
+.mds-select[class] .mds-select-field-wrapper {
+  position: relative;
+  inline-size: 100%;
+}
+
+/* [class] outranks Bootstrap's single-class .form-select rules. Padding lives
+   in its own rule below. */
+.mds-select[class] .mds-select-field[class] {
+  display: block;
+  inline-size: 100%;
+  block-size: 42px; /* Figma defines the field height as fixed 42px. */
+
+  font-family: var(--mds-font-family-base);
+  font-size: var(--mds-font-size-paragraph-default);
+  font-weight: var(--mds-font-weight-regular);
+  line-height: var(--mds-line-height-paragraph-default);
+  letter-spacing: var(--mds-letter-spacing-default);
+  color: var(--mds-text-default);
+
+  /* Long option labels truncate in the closed field (ZeroHeight: Layout). */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  /* Default fill is transparent; hover/active/focus switch to surface. */
+  background-color: transparent;
+  /* Drop Bootstrap's background-image chevron — MDS renders Figma's chevron
+     as a masked element so its colour follows the text-subtle token. */
+  background-image: none;
+  border: var(--mds-stroke-weight-sm) solid var(--mds-border-default);
+  border-radius: var(--mds-border-radius-sm);
+  cursor: pointer;
+
+  transition: background-color 150ms ease;
+}
+
+/* Hover */
+.mds-select[class] .mds-select-field[class]:hover:not(:disabled):not(:focus) {
+  background-color: var(--mds-bg-surface-default);
+  border-color: var(--mds-border-default);
+}
+
+/* Active (mouse-down) — primary accent border. Invalid fields keep danger. */
+.mds-select[class] .mds-select-field[class]:active:not(:disabled, .is-invalid) {
+  background-color: var(--mds-bg-surface-default);
+  border-color: var(--mds-border-interactive-primary-default);
+}
+
+/* Focus — reset Bootstrap's :focus box-shadow and border colour. */
+.mds-select[class] .mds-select-field[class]:focus {
+  background-color: var(--mds-bg-surface-default);
+  border-color: var(--mds-border-default);
+  box-shadow: none;
+  outline: none;
+}
+
+/* Focus ring is outline-based (components.instructions.md: Focus ring
+   pattern) — Figma's 2px border is rendered as border colour + outline,
+   matching Input/Textarea. */
+.mds-select[class] .mds-select-field[class]:focus-visible {
+  outline: var(--mds-stroke-weight-md) solid var(--mds-focus-default);
+  outline-offset: 0;
+  border-color: var(--mds-focus-default);
+  box-shadow: none;
+}
+
+/* Pointer-initiated focus (mouse/touch): Chromium matches :focus-visible on a
+   clicked <select>, so suppress the ring and show the primary border instead.
+   The ring is reserved for keyboard navigation, matching Input/Textarea. */
+.mds-select[class] .mds-select-field--pointer-focus[class]:focus-visible {
+  outline: none;
+  border-color: var(--mds-border-interactive-primary-default);
+}
+
+/* --- Invalid ---------------------------------------------------------------- */
+
+/* Bootstrap's .form-select.is-invalid adds its own icon via background-image
+   and widens padding-right; both are replaced by the MDS overlay icon and the
+   logical padding in the Padding section. */
+.mds-select[class] .mds-select-field.is-invalid[class] {
+  background-image: none;
+  border-color: var(--mds-border-interactive-danger-default);
+}
+
+.mds-select[class]
+  .mds-select-field.is-invalid[class]:hover:not(:disabled):not(:focus) {
+  background-color: var(--mds-bg-surface-default);
+  border-color: var(--mds-border-interactive-danger-hover);
+}
+
+.mds-select[class] .mds-select-field.is-invalid[class]:active:not(:disabled) {
+  background-color: var(--mds-bg-surface-default);
+  border-color: var(--mds-border-interactive-danger-default);
+}
+
+.mds-select[class] .mds-select-field.is-invalid[class]:focus {
+  border-color: var(--mds-border-interactive-danger-default);
+  box-shadow: none;
+}
+
+/* Lighter danger tone keeps the ring legible against the red border. */
+.mds-select[class] .mds-select-field.is-invalid[class]:focus-visible {
+  outline-color: var(--mds-focus-danger);
+  border-color: var(--mds-focus-danger);
+}
+
+/* Pointer-initiated focus on an invalid field: keep the strong danger border
+   (no ring) rather than the pale focus-danger tone reserved for keyboard focus. */
+.mds-select[class]
+  .mds-select-field--pointer-focus.is-invalid[class]:focus-visible {
+  outline: none;
+  border-color: var(--mds-border-interactive-danger-default);
+}
+
+/* --- Padding ---------------------------------------------------------------- */
+
+/* Logical padding on all four sides so the reserved icon space mirrors under
+   RTL. Bootstrap's client-side validation rules
+   (.was-validated .form-select:valid / :invalid:not([multiple]):not([size]),
+   specificity 0,5,0) set a physical padding-right that would otherwise win,
+   widening the end padding in LTR and padding both sides in RTL. Matching their
+   :not([multiple]):not([size]) raises these rules to 0,6,0 / 0,7,0; Select
+   always strips multiple and size, so they always match. */
+.mds-select[class] .mds-select-field[class]:not([multiple]):not([size]) {
+  padding-block: var(--mds-spacing-xs);
+  padding-inline-start: var(--mds-spacing-sm);
+  /* Reserve room for the chevron: edge padding + chevron + gap before value. */
+  padding-inline-end: calc(
+    var(--mds-spacing-sm) + var(--mds-icons-lg) + var(--mds-spacing-xs)
+  );
+}
+
+.mds-select[class]
+  .mds-select-field.is-invalid[class]:not([multiple]):not([size]) {
+  /* Edge padding + chevron + gap + invalid icon + gap before value. */
+  padding-inline-end: calc(
+    var(--mds-spacing-sm) + var(--mds-icons-lg) + var(--mds-spacing-xs) +
+      var(--mds-icons-xs) + var(--mds-spacing-xs)
+  );
+}
+
+/* --- Disabled --------------------------------------------------------------- */
+
+.mds-select[class] .mds-select-field[class]:disabled {
+  background-color: var(--mds-bg-surface-strong);
+  border-color: var(--mds-border-interactive-secondary-default);
+  color: var(--mds-text-muted);
+  cursor: not-allowed;
+}
+
+/* --- Icons ------------------------------------------------------------------ */
+
+.mds-select[class] .mds-select-icons {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--mds-spacing-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--mds-spacing-xs);
+  pointer-events: none;
+}
+
+.mds-select[class] .mds-select-invalid-icon {
+  color: var(--mds-text-danger);
+  font-size: var(--mds-icons-xs);
+  line-height: 1;
+}
+
+/* Figma's 24×24 chevron asset, masked so its colour comes from the
+   text-subtle token Figma binds to it. */
+.mds-select[class] .mds-select-chevron {
+  display: block;
+  flex-shrink: 0;
+  inline-size: var(--mds-icons-lg);
+  block-size: var(--mds-icons-lg);
+  background-color: var(--mds-text-subtle);
+  mask-image: url('data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22none%22%20overflow%3D%22visible%22%20style%3D%22display%3A%20block%3B%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%20%3Cg%20id%3D%22chevron%22%3E%20%3Cpath%20id%3D%22Icon%22%20d%3D%22M11.4727%2014.7773L6.97266%2010.2773C6.66797%209.99609%206.66797%209.50391%206.97266%209.22266C7.25391%208.91797%207.74609%208.91797%208.02734%209.22266L12.0117%2013.1836L15.9727%209.22266C16.2539%208.91797%2016.7461%208.91797%2017.0273%209.22266C17.332%209.50391%2017.332%209.99609%2017.0273%2010.2773L12.5273%2014.7773C12.2461%2015.082%2011.7539%2015.082%2011.4727%2014.7773Z%22%20fill%3D%22%23495057%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E');
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-image: url('data:image/svg+xml,%3Csvg%20preserveAspectRatio%3D%22none%22%20overflow%3D%22visible%22%20style%3D%22display%3A%20block%3B%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%20%3Cg%20id%3D%22chevron%22%3E%20%3Cpath%20id%3D%22Icon%22%20d%3D%22M11.4727%2014.7773L6.97266%2010.2773C6.66797%209.99609%206.66797%209.50391%206.97266%209.22266C7.25391%208.91797%207.74609%208.91797%208.02734%209.22266L12.0117%2013.1836L15.9727%209.22266C16.2539%208.91797%2016.7461%208.91797%2017.0273%209.22266C17.332%209.50391%2017.332%209.99609%2017.0273%2010.2773L12.5273%2014.7773C12.2461%2015.082%2011.7539%2015.082%2011.4727%2014.7773Z%22%20fill%3D%22%23495057%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E');
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+}
+
+/* --- Supporting text / feedback --------------------------------------------- */
+
+.mds-select[class] .mds-select-supporting-text,
+.mds-select[class] .mds-select-invalid-feedback {
+  margin: 0;
+  font-size: var(--mds-font-size-paragraph-small);
+  font-weight: var(--mds-font-weight-regular);
+  line-height: var(--mds-line-height-paragraph-small);
+  letter-spacing: var(--mds-letter-spacing-default);
+}
+
+/* Figma binds text-subtle here (Input/Textarea use text-muted). */
+.mds-select[class] .mds-select-supporting-text {
+  color: var(--mds-text-subtle);
+}
+
+/* Supporting text stays visible when invalid without invalidFeedback, so it
+   takes the danger colour to reinforce the state. */
+.mds-select[class]:has(.mds-select-field.is-invalid:not(:disabled))
+  .mds-select-supporting-text {
+  color: var(--mds-text-danger);
+}
+
+.mds-select[class]:has(.mds-select-field:disabled) .mds-select-supporting-text {
+  color: var(--mds-text-muted);
+}
+
+.mds-select[class] .mds-select-invalid-feedback {
+  color: var(--mds-text-danger);
+}
+
+/* --- Forced colors (Windows High Contrast) ---------------------------------- */
+
+/* The chevron is a mask over background-color, which forced colors repaints
+   to Canvas — the same colour as the field — so it would vanish. Bootstrap's
+   native arrow is removed above, leaving no open indicator. Opt the chevron
+   out and paint it with system colour keywords instead. */
+@media (forced-colors: active) {
+  .mds-select[class] .mds-select-chevron {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  .mds-select[class]
+    .mds-select-field:disabled
+    + .mds-select-icons
+    .mds-select-chevron {
+    background-color: GrayText;
+  }
+}

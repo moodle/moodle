@@ -1,8 +1,10 @@
 import { ButtonHTMLAttributes, ReactElement } from 'react';
 type DropdownTriggerVariant = 'button' | 'nav-pill';
 type DropdownTriggerAppearance = 'emphasis' | 'default' | 'subtle';
-type DropdownTriggerSize = 'sm' | 'md';
+/** Visual size of a button-variant DropdownTrigger: `sm`, `md` or `lg`. */
+type DropdownTriggerSize = 'sm' | 'md' | 'lg';
 type IconElement = ReactElement<'i' | 'svg'>;
+/** Props for DropdownTrigger. */
 export interface DropdownTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     /** Visible label text. Must be a caller-supplied translated string.
      *  For icon-only triggers it becomes the aria-label instead. */
@@ -12,7 +14,9 @@ export interface DropdownTriggerProps extends ButtonHTMLAttributes<HTMLButtonEle
     variant?: DropdownTriggerVariant;
     /** emphasis = filled secondary, default = outlined secondary, subtle = ghost. */
     appearance?: DropdownTriggerAppearance;
-    /** Visual size: md (default) or sm. Nav-pill variant is constrained to md. */
+    /** Visual size of the button variant: `sm`, `md` or `lg`. Maps directly onto
+     *  the Button size. Nav-pill variant is constrained to md. Has no effect
+     *  when `iconOnly` is set: icon-only triggers always render at Button lg. */
     size?: DropdownTriggerSize;
     /** Optional leading icon. Accepts only intrinsic `<i>` or `<svg>` elements. */
     startIcon?: IconElement;

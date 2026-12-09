@@ -1,4 +1,5 @@
 import { ButtonHTMLAttributes } from 'react';
+/** Props for CloseButton. */
 export interface CloseButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> {
     /**
      * Accessible name announced by screen readers for the close button control.
@@ -11,4 +12,5 @@ export interface CloseButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
      */
     size?: string;
 }
-export declare const CloseButton: ({ "aria-label": ariaLabel, size, className, ...props }: CloseButtonProps) => import("react").JSX.Element;
+/** Icon-only button that dismisses or removes the thing it belongs to, such as an Alert or Tag. For general actions use Button. */
+export declare const CloseButton: ({ "aria-label": ariaLabel, size, className, ...props }: CloseButtonProps) => import('react').JSX.Element;

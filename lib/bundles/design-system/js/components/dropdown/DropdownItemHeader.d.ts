@@ -1,4 +1,5 @@
 import { HTMLAttributes } from 'react';
+/** Props for DropdownItemHeader. */
 export interface DropdownItemHeaderProps extends HTMLAttributes<HTMLDivElement> {
     /** Visible label text. Must be a caller-supplied translated string. */
     label: string;

@@ -1,6 +1,7 @@
 import { HTMLAttributes, ReactElement } from 'react';
 type BadgeVariant = 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
 type IconElement = ReactElement<'i' | 'svg'>;
+/** Props for Badge. */
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
     /** Visible badge text. Must be a caller-supplied translated string. */
     label: string;
@@ -15,5 +16,6 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
     /** Optional icon rendered after the label. Must be an `<i>` or `<svg>` element. Mutually exclusive with `startIcon`. */
     endIcon?: IconElement;
 }
-export declare const Badge: ({ label, variant, subtle, pill, startIcon, endIcon, className, ...props }: BadgeProps) => import("react").JSX.Element;
+/** Small, non-interactive label for status, category or count. If the element must be interactive (linked or removable), use Tag instead. */
+export declare const Badge: ({ label, variant, subtle, pill, startIcon, endIcon, className, ...props }: BadgeProps) => import('react').JSX.Element;
 export {};

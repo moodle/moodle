@@ -1,5 +1,6 @@
 import { InputHTMLAttributes, ReactElement } from 'react';
 type IconElement = ReactElement<'i' | 'svg'>;
+/** Props for Choicebox. */
 export interface ChoiceboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
     /**
      * Required primary label text identifying the option.
@@ -17,5 +18,6 @@ export interface ChoiceboxProps extends Omit<InputHTMLAttributes<HTMLInputElemen
      */
     icon?: IconElement;
 }
+/** Large selectable card with a label, optional supporting text and icon, for choosing between a few options that need more explanation. For simple choices use Radio or Checkbox. */
 export declare const Choicebox: import('react').ForwardRefExoticComponent<ChoiceboxProps & import('react').RefAttributes<HTMLInputElement>>;
 export {};

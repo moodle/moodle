@@ -1,5 +1,7 @@
 import { HTMLAttributes } from 'react';
+/** Size of an Avatar: `xs`, `sm`, `md`, `lg`, `xl` or `xxl`. */
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
+/** Props for Avatar. */
 export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
     /**
      * Visual size of the avatar.
@@ -30,4 +32,5 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
      */
     initials?: string;
 }
+/** Represents a user with their photo, falling back to initials and then a generic silhouette. Use to identify a person; for a removable or linked person chip use Tag. */
 export declare const Avatar: import('react').ForwardRefExoticComponent<AvatarProps & import('react').RefAttributes<HTMLSpanElement>>;

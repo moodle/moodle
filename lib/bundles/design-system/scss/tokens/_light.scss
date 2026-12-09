@@ -165,38 +165,22 @@ $mds-color-blue-700: #094173 !default;
 $mds-color-blue-800: #062b4c !default;
 $mds-color-blue-900: #031626 !default;
 $mds-spacing-offset: 0.0625rem !default;
-$mds-stroke-weight-xxl: 0.3125rem !default;
-$mds-stroke-weight-xl: 0.25rem !default;
-$mds-stroke-weight-lg: 0.1875rem !default;
-$mds-stroke-weight-md: 0.125rem !default;
-$mds-stroke-weight-sm: 0.0625rem !default;
+$mds-stroke-weight-xxl: 5px !default;
+$mds-stroke-weight-xl: 4px !default;
+$mds-stroke-weight-lg: 3px !default;
+$mds-stroke-weight-md: 2px !default;
+$mds-stroke-weight-sm: 1px !default;
 $mds-color-lg: rgba(0, 0, 0, 0.17) !default;
 $mds-color-md: rgba(0, 0, 0, 0.15) !default;
 $mds-color-sm: rgba(0, 0, 0, 0.08) !default;
+$mds-spinner-inverse-track: rgba(255, 255, 255, 0.35) !default;
 $mds-border-translucent: rgba(0, 0, 0, 0) !default;
+$mds-breakpoints-xxxl: 120rem !default;
 $mds-breakpoints-xxl: 87.5rem !default;
 $mds-breakpoints-xl: 75rem !default;
 $mds-breakpoints-lg: 62rem !default;
 $mds-breakpoints-md: 48rem !default;
 $mds-breakpoints-sm: 36rem !default;
-$mds-font-size-paragraph-lead: $mds-typography-font-size-1-25 !default; // Slightly larger body text, for lead paragraphs.
-$mds-font-size-paragraph-default: $mds-typography-font-size-1 !default; // Base size for body text.
-$mds-font-size-paragraph-small: $mds-typography-font-size-0-875 !default; // Reduced size for secondary text.
-$mds-font-size-headings-1: $mds-typography-font-size-2-5 !default; // Font size for H1 headings.
-$mds-font-size-headings-2: $mds-typography-font-size-2 !default; // Font size for H2 headings.
-$mds-font-size-headings-3: $mds-typography-font-size-1-75 !default; // Font size for H3 headings.
-$mds-font-size-headings-4: $mds-typography-font-size-1-5 !default; // Font size for H4 headings.
-$mds-font-size-headings-5: $mds-typography-font-size-1-25 !default; // Font size for H5 headings.
-$mds-font-size-headings-6: $mds-typography-font-size-1 !default; // Font size for H6 headings.
-$mds-font-size-displays-1: $mds-scale-1600 !default; // Display style, largest.
-$mds-font-size-displays-2: $mds-scale-1500 !default; // Display style, extra-large.
-$mds-font-size-displays-3: $mds-scale-1400 !default; // Display style, large.
-$mds-font-size-displays-4: $mds-scale-1300 !default; // Display style, medium-large.
-$mds-font-size-displays-5: $mds-scale-1200 !default; // Display style, medium.
-$mds-font-size-displays-6: $mds-scale-1100 !default; // Display style, smaller display.
-$mds-font-family-code: $mds-typography-font-family-monospace !default; // Typeface for code, preformatted text, or monospace contexts.
-$mds-font-family-base-jp: $mds-typography-font-family-sans-serif-jp !default; // Default typeface for all UI text. Ensures global consistency.
-$mds-font-family-base: $mds-typography-font-family-sans-serif !default; // Default typeface for all UI text. Ensures global consistency.
 $mds-line-height-paragraph-lead: $mds-typography-line-height-paragraph-lg !default; // Extended line height for large body text.
 $mds-line-height-paragraph-default: $mds-typography-line-height-paragraph-base !default; // Comfortable line height for paragraphs.
 $mds-line-height-paragraph-small: $mds-typography-line-height-paragraph-sm !default; // Compact line height for small text.
@@ -219,6 +203,24 @@ $mds-font-weight-semibold: $mds-typography-font-weight-semibold !default;
 $mds-font-weight-medium: $mds-typography-font-weight-medium !default;
 $mds-font-weight-regular: $mds-typography-font-weight-regular !default;
 $mds-font-weight-light: $mds-typography-font-weight-light !default;
+$mds-font-size-paragraph-lead: $mds-typography-font-size-1-25 !default; // Slightly larger body text, for lead paragraphs.
+$mds-font-size-paragraph-default: $mds-typography-font-size-1 !default; // Base size for body text.
+$mds-font-size-paragraph-small: $mds-typography-font-size-0-875 !default; // Reduced size for secondary text.
+$mds-font-size-headings-1: $mds-typography-font-size-2-5 !default; // Font size for H1 headings.
+$mds-font-size-headings-2: $mds-typography-font-size-2 !default; // Font size for H2 headings.
+$mds-font-size-headings-3: $mds-typography-font-size-1-75 !default; // Font size for H3 headings.
+$mds-font-size-headings-4: $mds-typography-font-size-1-5 !default; // Font size for H4 headings.
+$mds-font-size-headings-5: $mds-typography-font-size-1-25 !default; // Font size for H5 headings.
+$mds-font-size-headings-6: $mds-typography-font-size-1 !default; // Font size for H6 headings.
+$mds-font-size-displays-1: $mds-scale-1600 !default; // Display style, largest.
+$mds-font-size-displays-2: $mds-scale-1500 !default; // Display style, extra-large.
+$mds-font-size-displays-3: $mds-scale-1400 !default; // Display style, large.
+$mds-font-size-displays-4: $mds-scale-1300 !default; // Display style, medium-large.
+$mds-font-size-displays-5: $mds-scale-1200 !default; // Display style, medium.
+$mds-font-size-displays-6: $mds-scale-1100 !default; // Display style, smaller display.
+$mds-font-family-code: $mds-typography-font-family-monospace !default; // Typeface for code, preformatted text, or monospace contexts.
+$mds-font-family-base-jp: $mds-typography-font-family-sans-serif-jp !default; // Default typeface for all UI text. Ensures global consistency.
+$mds-font-family-base: $mds-typography-font-family-sans-serif !default; // Default typeface for all UI text. Ensures global consistency.
 $mds-switch-track-padding: $mds-scale-50 !default;
 $mds-spacing-xxl: $mds-scale-1200 !default;
 $mds-spacing-xl: $mds-scale-1000 !default;
@@ -256,6 +258,9 @@ $mds-text-feedback-info: $mds-color-cyan-800 !default;
 $mds-text-feedback-success: $mds-color-green-800 !default;
 $mds-text-feedback-secondary: $mds-color-gray-800 !default;
 $mds-text-feedback-primary: $mds-color-blue-800 !default;
+$mds-spinner-primary-track: $mds-color-blue-100 !default;
+$mds-spinner-primary-indicator: $mds-color-blue-700 !default;
+$mds-spinner-inverse-indicator: $mds-color-gray-white !default;
 $mds-focus-danger: $mds-color-red-200 !default;
 $mds-border-subtle: $mds-color-gray-200 !default;
 $mds-border-default: $mds-color-gray-300 !default;
@@ -319,6 +324,8 @@ $mds-activity-icon-resource-bg: $mds-color-cyan-100 !default;
 $mds-activity-icon-resource-icon: $mds-color-cyan-500 !default;
 $mds-activity-icon-other-bg: $mds-color-gray-300 !default;
 $mds-activity-icon-other-icon: $mds-color-gray-900 !default;
+$mds-activity-icon-muted-bg: $mds-color-gray-200 !default;
+$mds-activity-icon-muted-icon: $mds-color-gray-600 !default;
 $mds-activity-icon-interactive-bg: $mds-color-red-100 !default;
 $mds-activity-icon-interactive-icon: $mds-color-red-700 !default;
 $mds-activity-icon-file-bg: $mds-color-cyan-100 !default;

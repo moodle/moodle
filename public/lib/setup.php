@@ -605,7 +605,7 @@ if (defined('ABORT_AFTER_CONFIG')) {
     if (!defined('ABORT_AFTER_CONFIG_CANCEL')) {
         // Hide debugging if not enabled in config.php - we do not want to disclose sensitive info.
         error_reporting($CFG->debug);
-        if (NO_DEBUG_DISPLAY) {
+        if (!\core\debug::should_display_debugging()) {
             // Some parts of Moodle cannot display errors and debug at all.
             ini_set('display_errors', '0');
             ini_set('log_errors', '1');
@@ -767,7 +767,7 @@ if (ini_get_bool('display_errors')) {
 // If we want to display Moodle errors, then try and set PHP errors to match.
 if (!isset($CFG->debugdisplay)) {
     // Keep it "as is" during installation.
-} else if (NO_DEBUG_DISPLAY) {
+} else if (!\core\debug::should_display_debugging()) {
     // Some parts of Moodle cannot display errors and debug at all.
     ini_set('display_errors', '0');
     ini_set('log_errors', '1');

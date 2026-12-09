@@ -212,6 +212,7 @@ class phpunit_util extends \core\test\testing_util {
         // Reset all static caches.
         \core\session\manager::phpunit_reset();
         \core\event\manager::phpunit_reset();
+        \core\debug::phpunit_reset();
         accesslib_clear_all_caches(true);
         accesslib_reset_role_cache();
         get_string_manager()->reset_caches(true);

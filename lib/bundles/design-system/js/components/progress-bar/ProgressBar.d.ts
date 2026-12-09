@@ -1,6 +1,7 @@
 import { HTMLAttributes } from 'react';
 type ProgressBarStatus = 'in-progress' | 'loading' | 'error' | 'warning';
 type ProgressBarLabelVariant = 'title-and-count' | 'title' | 'inline' | 'none';
+/** Props for ProgressBar. */
 export interface ProgressBarProps extends HTMLAttributes<HTMLDivElement> {
     /** Current progress value in the range defined by `min` and `max`. */
     value?: number;
@@ -31,5 +32,6 @@ export interface ProgressBarProps extends HTMLAttributes<HTMLDivElement> {
     /** Controls striped animation when status is loading. */
     animated?: boolean;
 }
-export declare const ProgressBar: ({ value, min, max, status, labelVariant, title, count, animated, className, ...props }: ProgressBarProps) => import("react").JSX.Element;
+/** Shows how far through a task or process the user is, with optional title and count labels and status colours. Exposed as a `progressbar` to assistive technology. */
+export declare const ProgressBar: ({ value, min, max, status, labelVariant, title, count, animated, className, ...props }: ProgressBarProps) => import('react').JSX.Element;
 export {};

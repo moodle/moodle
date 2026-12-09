@@ -1,0 +1,7 @@
+issueNumber: MDL-90873
+notes:
+  core:
+    - type: fixed
+      message: >-
+        A `\core\exception\required_capability_exception` thrown by a REST API
+        route now returns a 403 problem response instead of a 500.

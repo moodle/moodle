@@ -1,117 +1,94 @@
-/* Use [class] to outrank Bootstrap selectors like .form-check .form-check-input */
-.mds-radio[class] {
-  /* Grid keeps feedback aligned under the label without Bootstrap's offset layout. */
-  display: inline-grid;
-  grid-template-columns: auto auto;
-  align-items: start;
-  align-self: start;
-  padding: var(--mds-spacing-none);
-  column-gap: var(--mds-spacing-xs);
-  row-gap: var(--mds-spacing-xxs);
+.mds-btn.btn.mds-btn--icon-only.mds-btn--size-sm.mds-field-info-button {
+  padding: 0;
+}
+
+.mds-btn.btn.mds-btn--icon-only.mds-btn--size-sm.mds-field-info-button i,
+.mds-btn.btn.mds-btn--icon-only.mds-btn--size-sm.mds-field-info-button svg {
+  inline-size: var(--mds-icons-xs);
+  block-size: var(--mds-icons-xs);
+  font-size: var(--mds-icons-xs);
+}
+/* RadioGroup component
+  Form field that wraps Radio options with a group label, optional required
+  marker and info button, and a supporting/error text row. Radio styling
+  itself lives in radio/radio.css. */
+
+.mds-radio-group[class] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mds-spacing-xxs);
 
   font-family: var(--mds-font-family-base);
-  font-size: var(--mds-font-size-paragraph-default);
-  font-weight: var(--mds-font-weight-regular);
-  line-height: var(--mds-line-height-paragraph-default);
   letter-spacing: var(--mds-letter-spacing-default);
 }
 
-/* Touch-target wrapper: enforces the Figma minimum height and vertically centres the
-   indicator within it so it optically aligns with the first line of a wrapped label. */
-.mds-radio[class] .mds-radio-input-wrapper {
+.mds-radio-group[class] .mds-radio-group-label-row {
   display: flex;
   align-items: center;
-  min-height: 24px; /* Intentional Figma fixed size. */
+  min-height: 16px; /* Figma defines the Label frame as fixed 16px tall. */
+  gap: var(--mds-spacing-xxs);
 }
 
-.mds-radio[class] .mds-radio-input {
-  border-radius: var(--mds-border-radius-pill);
-  border: var(--mds-stroke-weight-sm) solid
-    var(--mds-border-interactive-secondary-default);
-  /* Disable Bootstrap's state transitions to avoid a one-frame focus colour flash. */
-  transition: none;
-  /* Avoid the background shorthand so Bootstrap's checked dot SVG remains applied. */
-  margin: 0;
-  float: none;
-  background-color: var(--mds-bg-surface-default);
-}
-.mds-radio[class] .mds-radio-input:checked {
-  background-color: var(--mds-bg-interactive-primary-default);
-  border-color: transparent;
-}
-.mds-radio[class] .mds-radio-input:disabled {
-  border-color: var(--mds-border-interactive-secondary-disabled);
-}
-.mds-radio[class] .mds-radio-input:disabled:checked {
-  background-color: var(--mds-bg-interactive-primary-disabled);
-  border-color: transparent;
-}
-.mds-radio[class] .mds-radio-input.is-invalid {
-  border-color: var(--mds-border-interactive-danger-default);
-}
-.mds-radio[class] .mds-radio-input.is-invalid:checked {
-  background-color: var(--mds-bg-interactive-danger-default);
-  border-color: transparent;
-}
+.mds-radio-group[class] .mds-radio-group-label {
+  display: flex;
+  align-items: center;
+  gap: var(--mds-spacing-xxs);
 
-/* Disabled takes precedence over invalid when both states are active. */
-.mds-radio[class] .mds-radio-input.is-invalid:disabled {
-  background-color: var(--mds-bg-interactive-secondary-disabled);
-  border-color: var(--mds-border-interactive-secondary-disabled);
-}
-.mds-radio[class] .mds-radio-input.is-invalid:disabled:checked {
-  background-color: var(--mds-bg-interactive-primary-disabled);
-  border-color: transparent;
-}
-.mds-radio[class] .mds-radio-input:focus {
-  /* Reset Bootstrap's :focus box-shadow; our ring is applied on :focus-visible only */
-  box-shadow: none;
-  outline: none;
-}
-.mds-radio[class] .mds-radio-input:focus-visible {
-  outline: var(--mds-stroke-weight-md) solid var(--mds-focus-default);
-  outline-offset: var(--mds-spacing-offset);
-  box-shadow: none;
-}
-.mds-radio[class] .mds-radio-input.is-invalid:focus-visible {
-  outline: var(--mds-stroke-weight-md) solid var(--mds-border-feedback-danger);
-  outline-offset: var(--mds-spacing-offset);
-  box-shadow: none;
-}
-
-.mds-radio[class] .mds-radio-label {
-  color: var(--mds-text-default);
-}
-
-/* Use :has() on the wrapper so label colour follows the input state across the wrapper boundary. */
-.mds-radio[class] .mds-radio-input-wrapper:has(:disabled) ~ .mds-radio-label {
-  color: var(--mds-text-muted);
-}
-.mds-radio[class] .mds-radio-input-wrapper:has(.is-invalid) ~ .mds-radio-label {
-  color: var(--mds-text-danger);
-}
-
-/* Disabled takes precedence over invalid — restore muted colour when both are active. */
-.mds-radio[class]
-  .mds-radio-input-wrapper:has(.is-invalid:disabled)
-  ~ .mds-radio-label {
-  color: var(--mds-text-muted);
-}
-
-.mds-radio[class] .mds-radio-feedback {
-  /* Bootstrap hides .invalid-feedback via display:none and reveals it with an .is-invalid
-     sibling selector. The input is now inside .mds-radio-input-wrapper so that selector
-     no longer reaches the feedback div. Override here — we control rendering in JSX. */
-  display: block;
-  /* Keep feedback aligned with the label column in the grid layout. */
-  grid-column: 2;
   font-size: var(--mds-font-size-paragraph-small);
   font-weight: var(--mds-font-weight-medium);
-  line-height: var(--mds-line-height-paragraph-xs);
+  /* The token (12px) sits inside the Figma-fixed 16px label row. Raising the
+     floor to that 16px keeps one line identical and stops a wrapped label
+     (long translations, narrow containers) from overlapping itself. */
+  line-height: max(var(--mds-line-height-paragraph-xs), 16px);
+  color: var(--mds-text-subtle);
+}
+
+/* The label and asterisk keep their default colours in every state. */
+.mds-radio-group[class] .mds-radio-group-required {
   color: var(--mds-text-danger);
 }
-.mds-radio[class]
-  .mds-radio-input-wrapper:has(:disabled)
-  ~ .mds-radio-feedback {
-  opacity: 0.5;
+
+.mds-radio-group[class] .mds-radio-group-options {
+  display: flex;
+  padding-block: var(--mds-spacing-xs);
+}
+
+/* Reset Bootstrap's .form-check margin-bottom so the gap token alone spaces
+   the options, matching Figma's 8px (vertical) / 16px (horizontal). */
+.mds-radio-group[class] .mds-radio-group-options > .mds-radio {
+  margin: 0;
+}
+
+.mds-radio-group[class] .mds-radio-group-options--vertical {
+  flex-direction: column;
+  gap: var(--mds-spacing-xs);
+}
+
+/* Horizontal never shows wrapped (per Figma/ZeroHeight): RadioGroup measures
+   the row and switches to the vertical layout before a wrapped row is painted.
+   flex-wrap lets the group shrink in a container sized to its content, which
+   is how it finds out the row no longer fits. Without JavaScript a wrapped row
+   can show, so row-gap matches the vertical spacing. */
+.mds-radio-group[class] .mds-radio-group-options--horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: var(--mds-spacing-md);
+  row-gap: var(--mds-spacing-xs);
+}
+
+.mds-radio-group[class] .mds-radio-group-supporting-text {
+  margin: 0;
+  font-size: var(--mds-font-size-paragraph-small);
+  font-weight: var(--mds-font-weight-regular);
+  line-height: var(--mds-line-height-paragraph-small);
+  color: var(--mds-text-subtle);
+}
+
+.mds-radio-group[class] .mds-radio-group-supporting-text--invalid {
+  color: var(--mds-text-danger);
+}
+
+/* Placed after --invalid so disabled wins by cascade order if both apply. */
+.mds-radio-group[class] .mds-radio-group-supporting-text--disabled {
+  color: var(--mds-text-muted);
 }

@@ -1,4 +1,5 @@
-export type ActivityIconCategory = 'assessment' | 'collaboration' | 'communication' | 'interactive' | 'other' | 'resource';
+export declare const activityIconCategories: readonly ["assessment", "collaboration", "communication", "interactive", "other", "resource"];
+export type ActivityIconCategory = (typeof activityIconCategories)[number];
 export interface ActivityIconRegistryEntry {
     fileName: string;
     category: ActivityIconCategory;

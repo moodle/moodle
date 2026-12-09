@@ -2523,7 +2523,8 @@ function set_debugging($level, $debugdisplay = null) {
  * trigger_error() or error_log(). Using echo or print will break XHTML
  * JS and HTTP headers.
  *
- * It is also possible to define NO_DEBUG_DISPLAY which redirects the message to error_log.
+ * It is also possible to define NO_DEBUG_DISPLAY, or call \core\debug::set_display_debugging(false),
+ * which redirects the message to error_log.
  *
  * @param string $message a message to print
  * @param int $level the level at which this debugging statement should show
@@ -2551,7 +2552,8 @@ function debugging($message = '', $level = DEBUG_NORMAL, $backtrace = null) {
         if (!$backtrace) {
             $backtrace = debug_backtrace();
         }
-        $from = format_backtrace($backtrace, CLI_SCRIPT || NO_DEBUG_DISPLAY);
+        $displaydebugging = \core\debug::should_display_debugging();
+        $from = format_backtrace($backtrace, CLI_SCRIPT || !$displaydebugging);
         if (PHPUNIT_TEST) {
             if (\core\test\phpunit\phpunit_util::debugging_triggered($message, $level, $from)) {
                 // We are inside test, the debug message was logged.
@@ -2559,7 +2561,7 @@ function debugging($message = '', $level = DEBUG_NORMAL, $backtrace = null) {
             }
         }
 
-        if (NO_DEBUG_DISPLAY) {
+        if (!$displaydebugging) {
             // Script does not want any errors or debugging in output,
             // we send the info to error log instead.
             error_log('Debugging: ' . $message . ' in '. PHP_EOL . $from);

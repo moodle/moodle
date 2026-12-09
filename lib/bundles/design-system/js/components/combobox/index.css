@@ -1,0 +1,268 @@
+/* Layout for Tag's identity content (avatar + up to three text lines),
+   shared with Combobox's menu rows via TagContent.tsx — see the
+   comment there for why this is a shared helper rather than a Tag prop.
+
+   Deliberately host-agnostic: no cursor, no container chrome and no
+   disabled colours live here. Typography (font, size, line height) and the
+   name's colour are inherited from the host element, and each host applies
+   its own disabled treatment through these hooks (Tag's is in tag.css). */
+
+/* Figma's `content` frame: avatar beside the text lines. It keeps its own
+   8px gap, separate from the host's gap to whatever follows it (Tag's close
+   button), which grows to 12px at the md and lg density tiers. */
+.mds-tag__body {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--mds-spacing-xs);
+  min-inline-size: 0;
+}
+
+.mds-tag__avatar[class] {
+  flex-shrink: 0;
+}
+
+/* Three stacked lines: name, then the Position 2 bucket, then institution.
+   Each line is its own row so it can truncate independently. */
+.mds-tag__content {
+  display: inline-flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.mds-tag__name,
+.mds-tag__institution {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Line 2 — a single row holding the Position 2 items, divider-separated
+   from each other when there is more than one. */
+.mds-tag__supporting-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mds-spacing-xxs);
+  max-inline-size: 100%;
+  overflow: hidden;
+}
+
+.mds-tag__supporting-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-inline-size: 0;
+}
+
+.mds-tag__supporting-text,
+.mds-tag__institution {
+  color: var(--mds-text-subtle);
+  font-weight: var(--mds-font-weight-regular);
+}
+
+.mds-tag__divider {
+  flex-shrink: 0;
+  inline-size: var(--mds-stroke-weight-sm);
+  block-size: var(--mds-font-size-paragraph-small);
+  background-color: var(--mds-border-subtle);
+}
+/*
+ * Combobox — field extensions, popup, and option rows.
+ * Figma: "Combobox" component set (file bPRkRtSszcbWw9f9p9rXvA, node 15956:7179).
+ *
+ * The field is a nested SearchInput, so its border, radius,
+ * hover, focus ring and invalid styling all come from input.css — nothing here
+ * restyles them. Rules below only let the field grow to hold wrapped tags and
+ * style the trailing buttons, the listbox, and its rows.
+ * Option content (avatar + name + supporting lines) uses the shared
+ * _internal/tag-content.css hooks. Field overrides use a higher-specificity
+ * selector than input.css, so stylesheet load order doesn't matter.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Field                                                               */
+/* ------------------------------------------------------------------ */
+
+/* Chosen tags wrap onto extra rows, so the field grows instead of holding
+   input.css's fixed 42px height (kept as the minimum). */
+.mds-combobox.mds-input[class] .mds-input-field-wrapper {
+  block-size: auto;
+  min-block-size: 42px; /* Matches the Input field height, fixed in Figma. */
+  padding-block: var(--mds-spacing-xxs);
+}
+
+/* Tags and the native input share one wrapping row; the input takes the
+   remaining space and drops to its own row when it would get too narrow. */
+.mds-combobox__field {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mds-spacing-xs);
+  min-inline-size: 0;
+  cursor: text;
+}
+
+/* Tag sets align-self: flex-start so it keeps its own height beside taller
+   siblings. In this row that pins it to the top while the input (taller, from
+   its own padding) is centred, so tag and placeholder misalign. */
+.mds-combobox__field .mds-tag[class] {
+  align-self: center;
+}
+
+.mds-combobox.mds-input[class] .mds-combobox__field .mds-input-field[class] {
+  flex: 1 1 25%;
+  inline-size: auto;
+  min-inline-size: 0;
+}
+
+/* Announcement text for assistive tech only. Pixel size and clip are the
+   standard visually-hidden recipe, not a design value. */
+.mds-combobox__live {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Chevron button. The clear button is SearchInput's own. */
+.mds-combobox__action {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  inline-size: 24px; /* Figma defines the chevron frame as fixed 24x24. */
+  block-size: 24px; /* Figma defines the chevron frame as fixed 24x24. */
+  padding: 0;
+  border: none;
+  border-radius: var(--mds-border-radius-xs);
+  background: none;
+  color: var(--mds-text-default);
+  font-size: var(--mds-icons-xxs);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mds-combobox__action:disabled {
+  color: var(--mds-text-muted);
+  cursor: not-allowed;
+}
+
+.mds-combobox__action:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+.mds-combobox__action:focus-visible {
+  outline: var(--mds-stroke-weight-md) solid var(--mds-focus-default);
+  outline-offset: var(--mds-spacing-offset);
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Popup and listbox                                                   */
+/* ------------------------------------------------------------------ */
+
+/* Same surface as the Dropdown menu. Width and max height are applied inline by
+   Floating UI's size() middleware (field width, available viewport height). */
+.mds-combobox__popup {
+  z-index: 1000; /* Above page content, in step with Bootstrap's dropdown layer. */
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: var(--mds-spacing-xxs);
+  background-color: var(--mds-bg-surface-default);
+  border: var(--mds-stroke-weight-sm) solid var(--mds-border-default);
+  border-radius: var(--mds-border-radius-md);
+  overflow: hidden;
+}
+
+/* Shows up to 10 single-line rows before the list scrolls — the listbox scrolls,
+   not the page. Rows with supporting lines are taller, so fewer fit. */
+.mds-combobox__listbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mds-spacing-xxs);
+  min-block-size: 0;
+  max-block-size: calc(
+    10 * (2 * var(--mds-spacing-xs) + var(--mds-line-height-paragraph-small)) +
+      9 * var(--mds-spacing-xxs)
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mds-combobox__option,
+.mds-combobox__status {
+  box-sizing: border-box;
+  padding: var(--mds-spacing-xs) var(--mds-spacing-sm);
+  font-family: var(--mds-font-family-base);
+  font-size: var(--mds-font-size-paragraph-small);
+  line-height: var(--mds-line-height-paragraph-small);
+  letter-spacing: var(--mds-letter-spacing-default);
+}
+
+.mds-combobox__option {
+  display: flex;
+  flex: 0 0 auto;
+  border-radius: var(--mds-border-radius-xs);
+  color: var(--mds-text-emphasis);
+  font-weight: var(--mds-font-weight-medium);
+  cursor: pointer;
+}
+
+/* Moodle core styles `[role="listbox"] [role="option"][aria-selected="true"]`
+   in bold (specificity 0,3,0). `aria-selected` follows the highlight here, so
+   without this the hovered or arrowed row turns bold. The extra class lifts
+   this rule above core's so Figma's medium weight holds in every state. */
+.mds-combobox__popup
+  .mds-combobox__listbox
+  .mds-combobox__option[aria-selected='true'] {
+  font-weight: var(--mds-font-weight-medium);
+}
+
+/* Mouse hover and the arrow-key highlight share one treatment. */
+.mds-combobox__option:hover:not(.mds-combobox__option--disabled),
+.mds-combobox__option--active:not(.mds-combobox__option--disabled) {
+  background-color: var(--mds-bg-interactive-primary-default-light);
+}
+
+/* Keyboard focus ring on the highlighted row (DOM focus stays on the input,
+   so this is drawn from the active class rather than :focus-visible). */
+.mds-combobox__listbox--keyboard
+  .mds-combobox__option--active:not(.mds-combobox__option--disabled) {
+  outline: var(--mds-stroke-weight-md) solid var(--mds-focus-default);
+  /* Drawn inside the row: the listbox scrolls (overflow clips) and a ring
+     outside the row was cut off at the list edge. */
+  outline-offset: calc(-1 * var(--mds-stroke-weight-md));
+}
+
+.mds-combobox__option:active:not(.mds-combobox__option--disabled) {
+  background-color: var(--mds-bg-interactive-primary-default-light);
+}
+
+/* Same disabled treatment as Dropdown items. */
+.mds-combobox__option--disabled {
+  color: var(--mds-text-muted);
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Disabled mutes every line of the row, not just the name. */
+.mds-combobox__option--disabled .mds-tag__supporting-text,
+.mds-combobox__option--disabled .mds-tag__institution {
+  color: inherit;
+}
+
+/* Loading and no-results messages. */
+.mds-combobox__status {
+  color: var(--mds-text-subtle);
+  font-weight: var(--mds-font-weight-regular);
+}

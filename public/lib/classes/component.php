@@ -648,6 +648,7 @@ class component {
         $keyclasses = [
             \core\exception\moodle_exception::class,
             \core\router\schema\operationid::class,
+            \core\debug::class,
         ];
         foreach ($keyclasses as $classname) {
             if (!array_key_exists($classname, $cache['classmap'])) {
