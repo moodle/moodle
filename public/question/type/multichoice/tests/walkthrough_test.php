@@ -186,33 +186,41 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
 
         $this->start_attempt_at_question($mc, 'deferredfeedback', 3);
 
+        // Nothing is selected yet, so the cleared choice is what gets submitted.
+        $this->check_current_output(
+            $this->get_contains_mc_radio_expectation($rightchoice, true, false), // Not checked.
+            $this->get_contains_mc_radio_expectation($rightchoice + 1, true, false), // Not checked.
+            $this->get_contains_mc_radio_expectation($rightchoice + 2, true, false), // Not checked.
+        );
+        $this->assert_cleared_choice_sent_before_choices();
+
         // Let's first submit the wrong choice (2).
         $this->process_submission(array('answer' => $wrongchoice));  // Wrong choice (2).
 
         $this->check_current_mark(null);
-        // Clear choice radio should not be checked.
+        // The checked radio is sent after the cleared choice, so it wins.
         $this->check_current_output(
             $this->get_contains_mc_radio_expectation($rightchoice, true, false), // Not checked.
             $this->get_contains_mc_radio_expectation($rightchoice + 1, true, false), // Not checked.
             $this->get_contains_mc_radio_expectation($rightchoice + 2, true, true), // Wrong choice (2) checked.
-            $this->get_contains_mc_radio_expectation($clearchoice, true, false), // Not checked.
             $this->get_does_not_contain_correctness_expectation(),
             $this->get_does_not_contain_feedback_expectation()
         );
+        $this->assert_cleared_choice_sent_before_choices();
 
         // Now, let's clear our previous choice.
         $this->process_submission(array('answer' => $clearchoice)); // Clear choice (-1).
         $this->check_current_mark(null);
 
-        // This time, the clear choice radio should be the only one checked.
+        // This time, no choice should be checked, and the cleared choice is what gets submitted.
         $this->check_current_output(
             $this->get_contains_mc_radio_expectation($rightchoice, true, false), // Not checked.
             $this->get_contains_mc_radio_expectation($rightchoice + 1, true, false), // Not checked.
             $this->get_contains_mc_radio_expectation($rightchoice + 2, true, false), // Not checked.
-            $this->get_contains_mc_radio_expectation($clearchoice, true, true), // Clear choice radio checked.
             $this->get_does_not_contain_correctness_expectation(),
             $this->get_does_not_contain_feedback_expectation()
         );
+        $this->assert_cleared_choice_sent_before_choices();
 
         // Finally, let's submit the right choice.
         $this->process_submission(array('answer' => $rightchoice)); // Right choice (0).
@@ -222,10 +230,10 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
             $this->get_contains_mc_radio_expectation($rightchoice, true, true),
             $this->get_contains_mc_radio_expectation($rightchoice + 1, true, false),
             $this->get_contains_mc_radio_expectation($rightchoice + 2, true, false),
-            $this->get_contains_mc_radio_expectation($clearchoice, true, false),
             $this->get_does_not_contain_correctness_expectation(),
             $this->get_does_not_contain_feedback_expectation()
         );
+        $this->assert_cleared_choice_sent_before_choices();
 
         // Finish the attempt.
         $this->finish();
@@ -238,6 +246,8 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
             $this->get_contains_correct_expectation(),
             new \question_pattern_expectation('/class="r0 correct"/'),
             new \question_pattern_expectation('/class="r1"/'));
+        // The review is read-only, so nothing can be submitted.
+        $this->assertDoesNotMatchRegularExpression($this->get_cleared_choice_pattern(), $this->currentoutput);
     }
 
     public function test_each_attempt_builds_on_last_and_regrade(): void {
@@ -335,4 +345,35 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->assertStringContainsString($standardinstruction, $this->currentoutput);
     }
 
+    /**
+     * Get a pattern matching the input that sends the cleared choice (-1).
+     *
+     * @return string the regular expression.
+     */
+    protected function get_cleared_choice_pattern(): string {
+        $name = preg_quote($this->quba->get_field_prefix($this->slot) . 'answer', '~');
+        return '~<input(?=[^>]*type="hidden")(?=[^>]*name="' . $name . '")(?=[^>]*value="-1")[^>]*>~';
+    }
+
+    /**
+     * Assert that the cleared choice (-1) is sent by an enabled hidden input placed before the radios.
+     *
+     * Browsers send form fields in document order and PHP keeps the last value for a name, so a
+     * checked radio after the hidden input always wins, and -1 is only kept when no radio is checked.
+     */
+    protected function assert_cleared_choice_sent_before_choices(): void {
+        $name = preg_quote($this->quba->get_field_prefix($this->slot) . 'answer', '~');
+        $radiopattern = '~<input(?=[^>]*type="radio")(?=[^>]*name="' . $name . '")[^>]*>~';
+
+        $hiddencount = preg_match_all($this->get_cleared_choice_pattern(), $this->currentoutput, $hidden, PREG_OFFSET_CAPTURE);
+        $this->assertSame(1, $hiddencount);
+        [$hiddentag, $hiddenoffset] = $hidden[0][0];
+        $this->assertStringNotContainsString('disabled', $hiddentag);
+
+        $this->assertSame(1, preg_match($radiopattern, $this->currentoutput, $radio, PREG_OFFSET_CAPTURE));
+        $this->assertLessThan($radio[0][1], $hiddenoffset);
+
+        // A radio for -1 would be a hidden tab stop in the answer group.
+        $this->assertDoesNotMatchRegularExpression('~<input(?=[^>]*type="radio")(?=[^>]*value="-1")~', $this->currentoutput);
+    }
 }

@@ -25,17 +25,7 @@ define(['jquery', 'core/custom_interaction_events'], function($, CustomEvents) {
 
     var SELECTORS = {
         CHOICE_ELEMENT: '.answer input',
-        LINK: 'a',
-        RADIO: 'input[type="radio"]'
-    };
-
-    /**
-     * Mark clear choice radio as enabled and checked.
-     *
-     * @param {Object} clearChoiceContainer The clear choice option container.
-     */
-    var checkClearChoiceRadio = function(clearChoiceContainer) {
-        clearChoiceContainer.find(SELECTORS.RADIO).prop('disabled', false).prop('checked', true);
+        LINK: 'a'
     };
 
     /**
@@ -55,8 +45,8 @@ define(['jquery', 'core/custom_interaction_events'], function($, CustomEvents) {
      * @param {Object} clearChoiceContainer The clear choice option container.
      */
     var hideClearChoiceOption = function(clearChoiceContainer) {
-        // We are using .visually-hidden and aria-hidden together so while the element is hidden
-        // from both the monitor and the screen-reader, it is still tabbable.
+        // We are using .visually-hidden and aria-hidden together so that the element is hidden
+        // from both the monitor and the screen-reader.
         clearChoiceContainer.addClass('visually-hidden');
         clearChoiceContainer.attr('aria-hidden', true);
         clearChoiceContainer.find(SELECTORS.LINK).attr('tabindex', -1);
@@ -71,7 +61,6 @@ define(['jquery', 'core/custom_interaction_events'], function($, CustomEvents) {
         clearChoiceContainer.removeClass('visually-hidden');
         clearChoiceContainer.removeAttr('aria-hidden');
         clearChoiceContainer.find(SELECTORS.LINK).attr('tabindex', 0);
-        clearChoiceContainer.find(SELECTORS.RADIO).prop('disabled', true);
     };
 
     /**
@@ -84,25 +73,19 @@ define(['jquery', 'core/custom_interaction_events'], function($, CustomEvents) {
         var clearChoiceContainer = getClearChoiceElement(root, fieldPrefix);
 
         clearChoiceContainer.on(CustomEvents.events.activate, SELECTORS.LINK, function(e, data) {
+            // Un-check the choices. The hidden input then submits the cleared choice.
+            root.find(SELECTORS.CHOICE_ELEMENT).prop('checked', false);
+            // Now that the choice has been cleared, hide the clear choice option.
+            hideClearChoiceOption(clearChoiceContainer);
+            // The link we activated is now hidden, so move the focus to the first choice.
+            root.find(SELECTORS.CHOICE_ELEMENT).first().trigger('focus');
 
-                // Mark the clear choice radio element as checked.
-                checkClearChoiceRadio(clearChoiceContainer);
-                // Now that the hidden radio has been checked, hide the clear choice option.
-                hideClearChoiceOption(clearChoiceContainer);
-
-                data.originalEvent.preventDefault();
+            data.originalEvent.preventDefault();
         });
 
         root.on('change', SELECTORS.CHOICE_ELEMENT, function() {
             // If the event has been triggered by any other choice, show the clear choice option.
             showClearChoiceOption(clearChoiceContainer);
-        });
-
-        // If the clear choice radio receives focus from using the tab key, return the focus
-        // to the first answer option.
-        clearChoiceContainer.find(SELECTORS.RADIO).focus(function() {
-            var firstChoice = root.find(SELECTORS.CHOICE_ELEMENT).first();
-            firstChoice.focus();
         });
     };
 

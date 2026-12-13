@@ -163,6 +163,17 @@ abstract class qtype_multichoice_renderer_base extends qtype_with_combined_feedb
         ];
         $result .= html_writer::tag('legend', $questionnumber, $legendattrs);
 
+        if (!$options->readonly && $this->get_input_type() === 'radio') {
+            // Send the cleared choice (-1) when no radio is checked. It comes before the radios, so a
+            // checked radio is sent after it and wins, as with the hidden 0 before each checkbox. It
+            // is a hidden input, not a radio, so it never becomes a tab stop in the answer group.
+            $result .= html_writer::empty_tag('input', [
+                'type' => 'hidden',
+                'name' => $this->get_input_name($qa, -1),
+                'value' => -1,
+            ]);
+        }
+
         $result .= html_writer::start_tag('div', array('class' => 'answer'));
         foreach ($radiobuttons as $key => $radio) {
             $result .= html_writer::tag('div', $radio . ' ' . $feedbackimg[$key] . $feedback[$key],
@@ -308,39 +319,26 @@ class qtype_multichoice_single_renderer extends qtype_multichoice_renderer_base 
             }
         }
 
-        $clearchoiceid = $this->get_input_id($qa, -1);
         $clearchoicefieldname = $qa->get_qt_field_name('clearchoice');
-        $clearchoiceradioattrs = [
-            'type' => $this->get_input_type(),
-            'name' => $qa->get_qt_field_name('answer'),
-            'id' => $clearchoiceid,
-            'value' => -1,
-            'class' => 'visually-hidden',
-            'aria-hidden' => 'true'
-        ];
         $clearchoicewrapperattrs = [
             'id' => $clearchoicefieldname,
             'class' => 'qtype_multichoice_clearchoice',
         ];
 
-        // When no choice selected during rendering, then hide the clear choice option.
-        // We are using .visually-hidden and aria-hidden together so while the element is hidden
-        // from both the monitor and the screen-reader, it is still tabbable.
         $linktabindex = 0;
         if (!$hascheckedchoice && $response == -1) {
+            // Nothing is selected, so the choice is already cleared. Hide the clear choice option, using
+            // .visually-hidden and aria-hidden together so that the element is hidden from both the
+            // monitor and the screen-reader.
             $clearchoicewrapperattrs['class'] .= ' visually-hidden';
             $clearchoicewrapperattrs['aria-hidden'] = 'true';
-            $clearchoiceradioattrs['checked'] = 'checked';
             $linktabindex = -1;
         }
-        // Adds an hidden radio that will be checked to give the impression the choice has been cleared.
-        $clearchoiceradio = html_writer::empty_tag('input', $clearchoiceradioattrs);
         $clearchoice = html_writer::link('#', get_string('clearchoice', 'qtype_multichoice'),
             ['tabindex' => $linktabindex, 'role' => 'button', 'class' => 'btn btn-link ms-3 mt-n1']);
-        $clearchoiceradio .= html_writer::label($clearchoice, $clearchoiceid);
 
-        // Now wrap the radio and label inside a div.
-        $result = html_writer::tag('div', $clearchoiceradio, $clearchoicewrapperattrs);
+        // Now wrap the link inside a div.
+        $result = html_writer::tag('div', $clearchoice, $clearchoicewrapperattrs);
 
         // Load required clearchoice AMD module.
         $this->page->requires->js_call_amd('qtype_multichoice/clearchoice', 'init',
