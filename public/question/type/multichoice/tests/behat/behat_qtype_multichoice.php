@@ -41,10 +41,21 @@ class behat_qtype_multichoice extends behat_base {
     public static function get_partial_named_selectors(): array {
         return [
             new behat_component_named_selector(
-                'Answer', [
+                'Answer',
+                [
                     <<<XPATH
-    .//div[@data-region='answer-label']//*[contains(text(), %locator%)]
-XPATH
+                        .//div[@data-region='answer-label']//*[contains(text(), %locator%)]
+                    XPATH,
+                ]
+            ),
+            // The radio or checkbox of an answer, found by its accessible name. The core field selector cannot
+            // find it, since the input is named by aria-labelledby, not by a label element.
+            new behat_component_named_selector(
+                'Answer option',
+                [
+                    <<<XPATH
+                        .//input[@aria-labelledby = //div[@data-region='answer-label'][contains(normalize-space(.), %locator%)]/@id]
+                    XPATH,
                 ]
             ),
         ];
