@@ -1,0 +1,10 @@
+issueNumber: MDL-89285
+notes:
+  qtype_multichoice:
+    - message: >-
+        A new `qtype_multichoice > Answer option` Behat named selector finds the
+        radio or checkbox of an answer by its accessible name, for example `the
+        focused element is "One" "qtype_multichoice > Answer option"`. The core
+        `field` selector cannot find these inputs, because they are named by
+        `aria-labelledby`, not by a label element.
+      type: improved
