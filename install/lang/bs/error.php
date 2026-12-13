@@ -43,7 +43,8 @@ $string['dmlexceptiononinstall'] = '<p>Nastala je greška u bazi podataka: [{$a-
 $string['downloadedfilecheckfailed'] = 'Nije uspjela provjera preuzete datoteke';
 $string['invalidmd5'] = 'Provjerena varijabla (md5 datoteka) je pogrešna - pokušajte ponovo';
 $string['missingrequiredfield'] = 'Nedostaje neko obavezno polje';
-$string['remotedownloaderror'] = 'Preuzimanje komponente na Vaš server nije uspjelo. Provjerite podešavanja proksi servera. PHP cURL ekstenzija se preporučuje.<br /><br />Morate da preuzmete <a href="{$a->url}">{$a->url}</a> datoteku ručno, kopirate je u direktorij "{$a->dest}" na svom sereveru i tamo je raspakovati.';
+$string['remotedownloaderror'] = '<p>Preuzimanje komponente na vaš server nije uspjelo. Provjerite podešavanja proxyja; PHP cURL ekstenzija se toplo preporučuje.</p>
+<p>Morate ručno preuzeti datoteku <a href="{$a->url}">{$a->url}</a>, kopirati je u "{$a->dest}" na svom serveru i tamo je raspakovati.</p>';
 $string['wrongdestpath'] = 'Pogrešna odredišna putanja';
 $string['wrongsourcebase'] = 'Pogrešna baza izvornog URL-a';
 $string['wrongzipfilename'] = 'Pogrešan naziv arhive';
