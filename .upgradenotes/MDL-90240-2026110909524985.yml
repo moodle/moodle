@@ -1,0 +1,21 @@
+issueNumber: MDL-90240
+notes:
+  core:
+    - type: improved
+      message: >-
+        REST API 422 and 409 problem responses can now report field-level
+        errors. Throw `\core\exception\unprocessable_entity_exception` or
+        `\core\exception\conflict_exception` with entries built by
+        `\core\exception\field_errors_exception::error()`, and each entry is
+        returned in the `errors` member with a JSON Pointer to the field.
+    - type: improved
+      message: >-
+        A REST API `\core\router\schema\objects\scalar_type` now accepts an
+        `enum` of allowed values, and a `nullable` option which sets whether
+        null is valid. When `nullable` is not set, a value which is not
+        required is nullable. A `schema_object` lists its required scalar
+        properties in the OpenAPI description.
+  core_user:
+    - type: improved
+      message: >-
+        A new `POST /user/users` REST endpoint creates a user.

@@ -16,6 +16,7 @@
 
 namespace core\router\schema\objects;
 
+use core\exception\invalid_parameter_exception;
 use core\param;
 use core\router\schema\specification;
 
@@ -26,13 +27,15 @@ use core\router\schema\specification;
  * @copyright  2023 Andrew Lyons <andrew@nicols.co.uk>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class scalar_type extends type_base {
+class scalar_type extends type_base implements requirable_object {
     /**
      * Instantiate a new Scalar Type
      *
      * @param param $type The Moodle PARAM_ type
      * @param bool $required Whether the value is required or not
      * @param mixed $default The value used if none was supplied (request bodies only)
+     * @param array|null $enum The allowed values
+     * @param bool|null $nullable Whether null is a valid value. When not set, null is valid if the value is not required.
      * @param mixed[] ...$extra
      */
     public function __construct(
@@ -42,6 +45,10 @@ class scalar_type extends type_base {
         protected bool $required = false,
         /** @var mixed $default The value used if none was supplied (request bodies only) */
         protected mixed $default = null,
+        /** @var array|null The allowed values */
+        protected ?array $enum = null,
+        /** @var bool|null Whether null is a valid value, or null to derive it from $required */
+        protected ?bool $nullable = null,
         ...$extra,
     ) {
         parent::__construct(...$extra);
@@ -56,19 +63,45 @@ class scalar_type extends type_base {
         if (!empty($this->description)) {
             $data->description = $this->description;
     }
-        if (!$this->required) {
-            // This field is optional - add the `null` type to the schema.
-            $data->type = [$data->type, "null"];
+        if ($this->is_nullable()) {
+            $data->type = [$data->type, 'null'];
+        }
+
+        if ($this->enum) {
+            // A nullable value must list null too, or the enum rejects it.
+            $data->enum = $this->is_nullable() ? [...$this->enum, null] : $this->enum;
         }
 
         return $data;
     }
 
+    /**
+     * Whether null is a valid value.
+     *
+     * A value which is not required is nullable unless this was set explicitly, which also allows a required value to be null.
+     *
+     * @return bool
+     */
+    public function is_nullable(): bool {
+        return $this->nullable ?? !$this->required;
+    }
+
     #[\Override]
     public function validate_data(mixed $data) {
-        return $this->type->validate_param(
+        $value = $this->type->validate_param(
             param: $data,
-            allownull: $this->required ? NULL_NOT_ALLOWED : NULL_ALLOWED,
+            allownull: $this->is_nullable() ? NULL_ALLOWED : NULL_NOT_ALLOWED,
         );
+
+        if ($value !== null && $this->enum && !in_array($value, $this->enum, true)) {
+            throw new invalid_parameter_exception('The value must be one of: ' . implode(', ', $this->enum));
+        }
+
+        return $value;
+    }
+
+    #[\Override]
+    public function is_required(): bool {
+        return $this->required;
     }
 }

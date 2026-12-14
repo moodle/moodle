@@ -100,4 +100,19 @@ final class schema_object_test extends route_testcase {
         $this->assertIsArray($data['example']);
         $this->assertArrayHasKey('somekey', $data['example']);
     }
+
+    public function test_required_properties_are_described(): void {
+        $object = new schema_object(content: [
+            'id' => new scalar_type(\core\param::INT, required: true),
+            'name' => new scalar_type(\core\param::TEXT),
+        ]);
+
+        $this->assertSame(['id'], $object->get_openapi_description(new specification())->required);
+    }
+
+    public function test_no_required_properties(): void {
+        $object = new schema_object(content: ['name' => new scalar_type(\core\param::TEXT)]);
+
+        $this->assertObjectNotHasProperty('required', $object->get_openapi_description(new specification()));
+    }
 }

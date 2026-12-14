@@ -107,10 +107,19 @@ class schema_object extends type_base {
             unset($data->description);
         }
 
+        $required = [];
         foreach ($this->content as $name => $content) {
             $data->properties->{$name} = $content->get_openapi_schema(
                 $api,
             );
+
+            if ($content instanceof requirable_object && $content->is_required()) {
+                $required[] = $name;
+            }
+        }
+
+        if ($required) {
+            $data->required = $required;
         }
 
         return $data;
