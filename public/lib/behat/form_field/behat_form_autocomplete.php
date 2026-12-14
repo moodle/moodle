@@ -81,6 +81,10 @@ class behat_form_autocomplete extends behat_form_text {
     protected function add_value(string $value, bool $allowscreation): void {
         $value = trim($value);
 
+        // The suggestions list uses fixed positioning, so the browser cannot scroll it into view when clicking on it.
+        // Centre the field in the viewport first, so that the suggestions below it are visible.
+        $this->execute_js_on_node($this->field, '{{ELEMENT}}.scrollIntoView({block: "center", inline: "center"});');
+
         // Click into the field.
         $this->field->click();
 
