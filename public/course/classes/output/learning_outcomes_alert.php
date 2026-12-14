@@ -83,7 +83,14 @@ class learning_outcomes_alert implements react_component_renderable, renderable 
             // The user has dismissed the prompt in this course.
             return null;
         }
-        if ($DB->record_exists('grade_outcomes_courses', ['courseid' => $course->id])) {
+        // Whether the course has learning outcomes is cached, as this is checked on every course page load.
+        $cache = \cache::make('core', 'course_has_learning_outcomes');
+        $hasoutcomes = $cache->get($course->id);
+        if ($hasoutcomes === false) {
+            $hasoutcomes = (int) $DB->record_exists('grade_outcomes_courses', ['courseid' => $course->id]);
+            $cache->set($course->id, $hasoutcomes);
+        }
+        if ($hasoutcomes) {
             // Learning outcomes have already been set up in the course.
             return null;
         }

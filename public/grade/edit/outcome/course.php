@@ -86,6 +86,9 @@ foreach (grade_outcome::get_used_outcomes_in_course($courseid) as $oid) {
     }
 }
 
+// The fixes above, or an add or remove that redirected back here, may have changed whether the course has outcomes.
+\cache::make('core', 'course_has_learning_outcomes')->delete($courseid);
+
 // find all unused standard course outcomes - candidates for removal
 foreach ($standardoutcomes as $oid=>$outcome) {
     if (in_array($oid, $courseused)) {

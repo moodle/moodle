@@ -112,6 +112,7 @@ class grade_outcome extends grade_object {
         }
         if (!empty($this->courseid)) {
             $DB->delete_records('grade_outcomes_courses', array('outcomeid' => $this->id, 'courseid' => $this->courseid));
+            \cache::make('core', 'course_has_learning_outcomes')->delete($this->courseid);
         }
         if (parent::delete($source)) {
             $context = context_system::instance();
@@ -262,6 +263,7 @@ class grade_outcome extends grade_object {
                 $goc->courseid = $this->courseid;
                 $goc->outcomeid = $this->id;
                 $DB->insert_record('grade_outcomes_courses', $goc);
+                \cache::make('core', 'course_has_learning_outcomes')->delete($this->courseid);
             }
         }
         return $result;
@@ -305,6 +307,7 @@ class grade_outcome extends grade_object {
             $goc->courseid  = $courseid;
             $goc->outcomeid = $this->id;
             $DB->insert_record('grade_outcomes_courses', $goc);
+            \cache::make('core', 'course_has_learning_outcomes')->delete($courseid);
         }
         return true;
     }

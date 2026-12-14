@@ -1525,6 +1525,7 @@ function remove_course_grades($courseid, $showfeedback) {
     }
 
     $DB->delete_records('grade_outcomes_courses', array('courseid'=>$courseid));
+    \cache::make('core', 'course_has_learning_outcomes')->delete($courseid);
     if ($showfeedback) {
         echo $OUTPUT->notification($strdeleted.' - '.get_string('outcomes', 'grades'), 'notifysuccess');
     }

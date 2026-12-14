@@ -541,6 +541,14 @@ $definitions = array(
         'staticaccelerationsize' => 100
     ],
 
+    // Whether a course has any learning outcomes.
+    'course_has_learning_outcomes' => [
+        'mode' => cache_store::MODE_APPLICATION,
+        'simplekeys' => true,
+        'simpledata' => true,
+        'staticacceleration' => true,
+    ],
+
     // Course image cache.
     'course_image' => [
         'mode' => cache_store::MODE_APPLICATION,

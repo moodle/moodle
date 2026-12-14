@@ -18,6 +18,7 @@ namespace core_course\output;
 
 use core\url;
 use core_user;
+use grade_outcome;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -41,6 +42,14 @@ final class learning_outcomes_alert_test extends \advanced_testcase {
 
     /** @var \stdClass A student in the course. */
     private \stdClass $student;
+
+    #[\Override]
+    public static function setUpBeforeClass(): void {
+        global $CFG;
+
+        parent::setUpBeforeClass();
+        require_once($CFG->libdir . '/gradelib.php');
+    }
 
     #[\Override]
     protected function setUp(): void {
@@ -105,6 +114,61 @@ final class learning_outcomes_alert_test extends \advanced_testcase {
 
         $this->assertNull(learning_outcomes_alert::setup_prompt($this->course));
         $this->assertNotNull(learning_outcomes_alert::setup_prompt($othercourse));
+    }
+
+    /**
+     * Once whether the course has learning outcomes is cached, the setup prompt makes no database reads.
+     */
+    public function test_setup_prompt_makes_no_reads_once_cached(): void {
+        global $DB;
+
+        $this->setUser($this->teacher);
+
+        // The first call loads the cache, as well as the user's access data and preferences.
+        $this->assertNotNull(learning_outcomes_alert::setup_prompt($this->course));
+        // The course page has always loaded the course context by this point, in require_login().
+        \context_course::instance($this->course->id);
+
+        $reads = $DB->perf_get_reads();
+        $this->assertNotNull(learning_outcomes_alert::setup_prompt($this->course));
+        $this->assertSame(0, $DB->perf_get_reads() - $reads);
+    }
+
+    /**
+     * Adding learning outcomes to a course, or removing them, clears the cached state used by the setup prompt.
+     */
+    public function test_setup_prompt_cache_cleared(): void {
+        $cache = \cache::make('core', 'course_has_learning_outcomes');
+        $courseid = $this->course->id;
+        $this->setUser($this->teacher);
+
+        // Showing the prompt caches that the course has no learning outcomes.
+        $this->assertNotNull(learning_outcomes_alert::setup_prompt($this->course));
+        $this->assertSame(0, $cache->get($courseid));
+
+        // Adding a course outcome clears the cache, so the prompt checks again and is hidden.
+        $record = $this->getDataGenerator()->create_grade_outcome(['courseid' => $courseid, 'shortname' => 'local']);
+        $this->assertFalse($cache->get($courseid));
+        $this->assertNull(learning_outcomes_alert::setup_prompt($this->course));
+        $this->assertSame(1, $cache->get($courseid));
+
+        // Deleting it.
+        grade_outcome::fetch(['id' => $record->id])->delete();
+        $this->assertFalse($cache->get($courseid));
+        $this->assertNotNull(learning_outcomes_alert::setup_prompt($this->course));
+        $this->assertSame(0, $cache->get($courseid));
+
+        // Using a site outcome in the course.
+        $record = $this->getDataGenerator()->create_grade_outcome(['shortname' => 'site']);
+        grade_outcome::fetch(['id' => $record->id])->use_in($courseid);
+        $this->assertFalse($cache->get($courseid));
+        $this->assertNull(learning_outcomes_alert::setup_prompt($this->course));
+        $this->assertSame(1, $cache->get($courseid));
+
+        // Removing the course's grades, as course reset and deletion do.
+        remove_course_grades($courseid, false);
+        $this->assertFalse($cache->get($courseid));
+        $this->assertNotNull(learning_outcomes_alert::setup_prompt($this->course));
     }
 
     /**

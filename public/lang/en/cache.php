@@ -57,6 +57,7 @@ $string['cachedef_coursecontacts'] = 'List of course contacts';
 $string['cachedef_coursehiddengroups'] = 'Number of groups on a course with restricted visibility';
 $string['cachedef_coursemodinfo'] = 'Accumulated information about modules and sections for each course';
 $string['cachedef_courseeditorstate'] = 'Session course state cache keys to detect course changes in the frontend';
+$string['cachedef_course_has_learning_outcomes'] = 'Whether courses have learning outcomes';
 $string['cachedef_course_image'] = 'Course images';
 $string['cachedef_course_user_dates'] = 'The user dates for courses set to relative dates mode';
 $string['cachedef_completion'] = 'Activity completion status';
