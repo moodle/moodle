@@ -28,6 +28,7 @@
     <copyrights>
       <copyright>Moodle HQ</copyright>
     </copyrights>
+    <customised/>
   </library>
   <library>
     <location>bundles/bootstrap</location>

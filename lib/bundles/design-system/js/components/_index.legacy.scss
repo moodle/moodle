@@ -3668,7 +3668,7 @@
   /* The token (12px) sits inside the Figma-fixed 16px label row. Raising the
      floor to that 16px keeps one line identical and stops a wrapped label
      (long translations, narrow containers) from overlapping itself. */
-  line-height: max(var(--mds-line-height-paragraph-xs), 16px);
+  line-height: Max(var(--mds-line-height-paragraph-xs), 16px);
   color: var(--mds-text-subtle);
 }
 

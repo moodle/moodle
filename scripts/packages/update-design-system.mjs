@@ -20,9 +20,73 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import fs from 'fs';
+import chalk from 'chalk';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { copyFromNodeModules, getPackageVersion, getRootDir } from '../lib/util.mjs';
+
+/**
+ * TEMPORARY (MDL-90905): make the legacy SCSS bundle compile with SassC (LibSass).
+ *
+ * LibSass treats a lowercase min()/max() as its own Sass function, which only accepts numbers, so
+ * `max(var(--token), 16px)` fails to compile and Boost CSS comes back empty when "pathtosassc" is set.
+ * Capitalising the function name (Max()/Min()) bypasses it: CSS function names are case-insensitive, so browsers
+ * evaluate it identically and scssphp normalises it back to lowercase. Core does the same for Min() in
+ * theme/boost/scss/moodle/layout.scss.
+ *
+ * Upstream fix: https://github.com/moodlehq/design-system/pull/443
+ * REVERT: remove this function, its postCopy call and the <customised/> marker for bundles/design-system in
+ * lib/thirdpartylibs.xml once a design system release containing that fix is installed.
+ *
+ * @param {string} bundleRoot Absolute path to lib/bundles/design-system.
+ */
+function applyLegacyScssWorkaround(bundleRoot) {
+    const file = path.join(bundleRoot, 'js', 'components', '_index.legacy.scss');
+    const css = fs.readFileSync(file, 'utf8');
+    // Comments, quoted strings and url() payloads are matched first and left untouched, so only real
+    // min( / max( function tokens are rewritten. The lookbehind skips longer names such as `--my-max(`.
+    const protectedOrMathFunction = new RegExp([
+        String.raw`\/\*[\s\S]*?\*\/`,
+        String.raw`"(?:\\[\s\S]|[^"\\])*"`,
+        String.raw`'(?:\\[\s\S]|[^'\\])*'`,
+        String.raw`[uU][rR][lL]\(\s*(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[^)]*)\s*\)`,
+        String.raw`(?<![\w-])(min|max)\(`,
+    ].join('|'), 'g');
+    const patched = css.replace(
+        protectedOrMathFunction,
+        (match, name) => (name === undefined ? match : `${name[0].toUpperCase()}${name.slice(1)}(`),
+    );
+
+    if (patched !== css) {
+        fs.writeFileSync(file, patched);
+    }
+
+    fs.appendFileSync(path.join(bundleRoot, 'readme_moodle.txt'), `
+
+Moodle customisations
+---------------------
+TEMPORARY - MDL-90905 (applied automatically by scripts/packages/update-design-system.mjs)
+
+js/components/_index.legacy.scss: min( and max( are capitalised to Min( and Max(, for example:
+
+    - line-height: max(var(--mds-line-height-paragraph-xs), 16px);
+    + line-height: Max(var(--mds-line-height-paragraph-xs), 16px);
+
+Why: SassC (LibSass) treats a lowercase max()/min() as its own Sass function, which only accepts numbers, so
+max(var(--token), 16px) fails to compile and Boost CSS comes back empty when "pathtosassc" is set
+(theme_boost\\scss_test::test_scss_compilation_with_sassc). scssphp and browsers are unaffected. CSS function names are
+case-insensitive, so Max() is evaluated identically by browsers, and scssphp normalises it back to lowercase.
+Core already uses the same trick for Min() in theme/boost/scss/moodle/layout.scss.
+
+Upstream fix: https://github.com/moodlehq/design-system/pull/443 (the legacy SCSS build capitalises min( and max( itself).
+
+REVERT: once PR 443 is merged and a design system release containing it is installed, remove
+applyLegacyScssWorkaround() from scripts/packages/update-design-system.mjs, remove the <customised/> marker for
+bundles/design-system from lib/thirdpartylibs.xml, and rerun "npm run update-packages -- design-system".
+`);
+    console.log(chalk.green('→ legacy SCSS min()/max() workaround (MDL-90905) ✓'));
+}
 
 export async function init() {
     const rootDir = getRootDir();
@@ -31,7 +95,7 @@ export async function init() {
     const bundleJsRoot = path.join(bundleRoot, 'js');
     const bundleScssRoot = path.join(bundleRoot, 'scss');
 
-    copyFromNodeModules({
+    await copyFromNodeModules({
         packageName: '@moodlehq/design-system',
         version,
         cleanDirs: [bundleRoot],
@@ -54,8 +118,8 @@ export async function init() {
         thirdpartylibs: [
             { componentPath: path.join(rootDir, 'lib'), packageLocation: 'bundles/design-system' },
         ],
+        postCopy: () => applyLegacyScssWorkaround(bundleRoot),
     });
-
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
