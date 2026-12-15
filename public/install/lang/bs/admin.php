@@ -41,3 +41,4 @@ Molimo iskoristite opciju za pomoć.';
 $string['cliyesnoprompt'] = 'otkucaj y (znači DA) ili n (znači NE)';
 $string['environmentrequireinstall'] = 'mora biti instaliran i omogućen';
 $string['environmentrequireversion'] = 'neophodna verzija je {$a->needed} a Vi trenutno koristite verziju {$a->current}';
+$string['upgradekeyset'] = 'Ključ za nadogradnju (ostavite prazno da ga ne postavite)';
