@@ -1,5 +1,13 @@
 # theme_boost Upgrade notes
 
+## 5.3.2+
+
+### Changed
+
+- The course index drawer heading in `theme_boost/courseindexdrawerheading` is now rendered as an `<h2 id="courseindexdrawerheading">` element instead of a `<div>`. Themes or custom styles targeting `div#courseindexdrawerheading` should be updated to `#courseindexdrawerheading`.
+
+  For more information see [MDL-89762](https://tracker.moodle.org/browse/MDL-89762)
+
 ## 5.3.2
 
 ### Added
