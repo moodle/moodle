@@ -16,11 +16,60 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
   For more information see [MDL-85151](https://tracker.moodle.org/browse/MDL-85151)
 
+#### Changed
+
+- The `core/chart` template now renders the "Show chart data" toggle as a `<button>` instead of a link with `role="button"`. Its `aria-expanded` attribute moved from `.chart-table-data` to the button, and `.chart-table-data` no longer has `role="complementary"`. When a chart has a data table, `.chart-image` now has `aria-hidden="true"` instead of `role="presentation"` and `aria-describedby`. Update Behat steps that use `"Show chart data" "link"`, CSS or JavaScript that targets `.chart-table-expand a`, and theme overrides of `core/chart`.
+
+  For more information see [MDL-66352](https://tracker.moodle.org/browse/MDL-66352)
+- Chart data tables built by `core/chart_output_htmltable` now put the header row in a `<thead>` and the data rows in a `<tbody>`. The first header cell, which was an empty `<td>`, is now a `<th scope="col">` naming the label column. Update CSS or JavaScript that relies on the old structure, such as `.chart-output-htmltable tr:first-child td`.
+
+  For more information see [MDL-90835](https://tracker.moodle.org/browse/MDL-90835)
+
 #### Fixed
 
 - A `\core\exception\required_capability_exception` thrown by a REST API route now returns a 403 response instead of a 500.
 
   For more information see [MDL-90873](https://tracker.moodle.org/browse/MDL-90873)
+
+### core_courseformat
+
+#### Changed
+
+- The `<nav id="courseindex">` navigation landmark in `core_courseformat/local/courseindex/drawer` now sets `aria-label` using the `courseindex` language string from `core_courseformat`. Themes that override this template should make the same change so the navigation landmark has an accessible name.
+
+  For more information see [MDL-89762](https://tracker.moodle.org/browse/MDL-89762)
+
+### core_reportbuilder
+
+#### Changed
+
+- When using the `date` filter type with the range operator, both `to` and `from` dates are always inclusive
+
+  For more information see [MDL-89542](https://tracker.moodle.org/browse/MDL-89542)
+
+### mod_forum
+
+#### Changed
+
+- The `data-content="forum-post"` container in the `mod_forum/forum_discussion_post` and `mod_forum/forum_discussion_nested_v2_first_post` templates no longer has an `aria-label`. The enclosing article retains its accessible name through `aria-labelledby`. Behat steps that locate the whole post using an XPath such as `//div[@aria-label='Subject by Author']` should use the `mod_forum > Post` selector. In the standard layout, that XPath can still match the post actions menu. The named selector accepts the exact subject or the post label, for example `And I click on "Edit" "link" in the "Post subject by Student 1" "mod_forum > Post"`.
+
+  For more information see [MDL-90150](https://tracker.moodle.org/browse/MDL-90150)
+
+### qtype_multichoice
+
+#### Added
+
+- A new `qtype_multichoice > Answer option` Behat named selector finds the radio or checkbox of an answer by its accessible name, for example `the focused element is "One" "qtype_multichoice > Answer option"`. The core `field` selector cannot find these inputs, because they are named by `aria-labelledby`, not by a label element.
+
+  For more information see [MDL-89285](https://tracker.moodle.org/browse/MDL-89285)
+
+### theme_boost
+
+#### Changed
+
+- The course index drawer heading in `theme_boost/courseindexdrawerheading` is now rendered as an `<h2 id="courseindexdrawerheading">` element instead of a `<div>`. Themes or custom styles targeting `div#courseindexdrawerheading` should be updated to `#courseindexdrawerheading`.
+
+  For more information see [MDL-89762](https://tracker.moodle.org/browse/MDL-89762)
 
 ## 5.2.6
 

@@ -8,6 +8,15 @@
 
   For more information see [MDL-85151](https://tracker.moodle.org/browse/MDL-85151)
 
+### Changed
+
+- The `core/chart` template now renders the "Show chart data" toggle as a `<button>` instead of a link with `role="button"`. Its `aria-expanded` attribute moved from `.chart-table-data` to the button, and `.chart-table-data` no longer has `role="complementary"`. When a chart has a data table, `.chart-image` now has `aria-hidden="true"` instead of `role="presentation"` and `aria-describedby`. Update Behat steps that use `"Show chart data" "link"`, CSS or JavaScript that targets `.chart-table-expand a`, and theme overrides of `core/chart`.
+
+  For more information see [MDL-66352](https://tracker.moodle.org/browse/MDL-66352)
+- Chart data tables built by `core/chart_output_htmltable` now put the header row in a `<thead>` and the data rows in a `<tbody>`. The first header cell, which was an empty `<td>`, is now a `<th scope="col">` naming the label column. Update CSS or JavaScript that relies on the old structure, such as `.chart-output-htmltable tr:first-child td`.
+
+  For more information see [MDL-90835](https://tracker.moodle.org/browse/MDL-90835)
+
 ### Fixed
 
 - A `\core\exception\required_capability_exception` thrown by a REST API route now returns a 403 response instead of a 500.

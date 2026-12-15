@@ -1,5 +1,13 @@
 # core_courseformat (subsystem / plugintype) Upgrade notes
 
+## 5.2.6+
+
+### Changed
+
+- The `<nav id="courseindex">` navigation landmark in `core_courseformat/local/courseindex/drawer` now sets `aria-label` using the `courseindex` language string from `core_courseformat`. Themes that override this template should make the same change so the navigation landmark has an accessible name.
+
+  For more information see [MDL-89762](https://tracker.moodle.org/browse/MDL-89762)
+
 ## 5.2.3
 
 ### Changed

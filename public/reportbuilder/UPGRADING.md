@@ -1,5 +1,13 @@
 # core_reportbuilder (subsystem) Upgrade notes
 
+## 5.2.6+
+
+### Changed
+
+- When using the `date` filter type with the range operator, both `to` and `from` dates are always inclusive
+
+  For more information see [MDL-89542](https://tracker.moodle.org/browse/MDL-89542)
+
 ## 5.2.6
 
 ### Fixed
