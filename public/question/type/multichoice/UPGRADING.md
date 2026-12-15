@@ -1,5 +1,13 @@
 # qtype_multichoice Upgrade notes
 
+## 6.0dev
+
+### Added
+
+- A new `qtype_multichoice > Answer option` Behat named selector finds the radio or checkbox of an answer by its accessible name, for example `the focused element is "One" "qtype_multichoice > Answer option"`. The core `field` selector cannot find these inputs, because they are named by `aria-labelledby`, not by a label element.
+
+  For more information see [MDL-89285](https://tracker.moodle.org/browse/MDL-89285)
+
 ## 5.1
 
 ### Changed

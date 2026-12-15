@@ -2,6 +2,12 @@
 
 ## 6.0dev
 
+### Added
+
+- The `core_course/learningoutcomes` template has a new optional `recommendedalert` context variable, holding the rendered HTML of the reminder to meet the recommended number of learning outcomes. Themes that override this template should output it with `{{{recommendedalert}}}`, otherwise the reminder is not shown.
+
+  For more information see [MDL-90514](https://tracker.moodle.org/browse/MDL-90514)
+
 ### Changed
 
 - In the `dates` context of `core_courseformat/local/content/cm/activity`, `activitydates` is now the rendered dates component instead of a list of dates. Likewise, the `activitydates` context of the activity header now provides `hasdates` and the rendered `activitydates` component.

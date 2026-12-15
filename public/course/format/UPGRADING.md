@@ -31,6 +31,9 @@
 - The `bulkEnable` mutation in `core_courseformat/local/courseeditor/mutations` is now asynchronous and always returns a Promise, as it announces to screen readers when bulk editing is turned on or off. Code that calls it directly, or overrides it and calls the parent, should await the result.
 
   For more information see [MDL-89322](https://tracker.moodle.org/browse/MDL-89322)
+- The `<nav id="courseindex">` navigation landmark in `core_courseformat/local/courseindex/drawer` now sets `aria-label` using the `courseindex` language string from `core_courseformat`. Themes that override this template should make the same change so the navigation landmark has an accessible name.
+
+  For more information see [MDL-89762](https://tracker.moodle.org/browse/MDL-89762)
 - The activity action menu no longer offers the availability and group mode items when the activity card already shows an editable control for them. The new `is_editable_on_card()` method in `core_courseformat\output\local\content\cm\visibility` and `core_courseformat\output\local\content\cm\groupmode` decides this. Formats that change when those card controls are shown must override `is_editable_on_card()` as well, so the setting can still be changed from the menu.
 
   For more information see [MDL-90163](https://tracker.moodle.org/browse/MDL-90163)

@@ -50,6 +50,12 @@
   This provides full compatibility with the `\moodle_database` object and is injectable at any point in the Moodle instantiation.
 
   For more information see [MDL-90234](https://tracker.moodle.org/browse/MDL-90234)
+- REST API 422 and 409 problem responses can now report field-level errors. Throw `\core\exception\unprocessable_entity_exception` or `\core\exception\conflict_exception` with entries built by `\core\exception\field_errors_exception::error()`, and each entry is returned in the `errors` member with a JSON Pointer to the field.
+
+  For more information see [MDL-90240](https://tracker.moodle.org/browse/MDL-90240)
+- A REST API `\core\router\schema\objects\scalar_type` now accepts an `enum` of allowed values, and a `nullable` option which sets whether null is valid. When `nullable` is not set, a value which is not required is nullable. A `schema_object` lists its required scalar properties in the OpenAPI description.
+
+  For more information see [MDL-90240](https://tracker.moodle.org/browse/MDL-90240)
 
 ### Changed
 
@@ -59,6 +65,9 @@
 - The `core/help_icon` template now renders a `<button>` element instead of an `<a role="button">`, and the help button is named by an `aria-label` carrying the specific "Help with <name>" text rather than a generic "Help". Callers that build the template context by hand rather than through `help_icon::export_for_template()` should supply an `alt` value so that the name says what the help is for; those that do not fall back to a generic name. The icon inside it no longer carries `alt` or `title` attributes, so it is not announced separately and no longer shows a hover tooltip. Code that targets the help button as a link, such as `querySelector('a')` over rendered help icon markup, or CSS matching `a.help-icon`, must target the `.help-icon` element itself instead.
 
   For more information see [MDL-63567](https://tracker.moodle.org/browse/MDL-63567)
+- The `core/chart` template now renders the "Show chart data" toggle as a `<button>` instead of a link with `role="button"`. Its `aria-expanded` attribute moved from `.chart-table-data` to the button, and `.chart-table-data` no longer has `role="complementary"`. When a chart has a data table, `.chart-image` now has `aria-hidden="true"` instead of `role="presentation"` and `aria-describedby`. Update Behat steps that use `"Show chart data" "link"`, CSS or JavaScript that targets `.chart-table-expand a`, and theme overrides of `core/chart`.
+
+  For more information see [MDL-66352](https://tracker.moodle.org/browse/MDL-66352)
 - Admin settings now dispatch the `core\hook\admin_setting_notification` hook when rendering each setting row. Plugins can implement a listener for this hook to add custom `\core\output\notification` messages (info, warning, success, or error).
 
   For more information see [MDL-87756](https://tracker.moodle.org/browse/MDL-87756)
@@ -94,6 +103,9 @@
 - Cookie-authenticated REST API POST, PUT, PATCH and DELETE requests must include the current session key in the X-Moodle-Sesskey header. Missing or invalid keys receive HTTP 403. Each state-changing subrequest in a batch must include its own header. The @moodle/lms/core/fetch module supplies this header automatically. API key and OAuth2 authentication do not require it. Anonymous requests without a session cookie do not require a session key.
 
   For more information see [MDL-90728](https://tracker.moodle.org/browse/MDL-90728)
+- Chart data tables built by `core/chart_output_htmltable` now put the header row in a `<thead>` and the data rows in a `<tbody>`. The first header cell, which was an empty `<td>`, is now a `<th scope="col">` naming the label column. Update CSS or JavaScript that relies on the old structure, such as `.chart-output-htmltable tr:first-child td`.
+
+  For more information see [MDL-90835](https://tracker.moodle.org/browse/MDL-90835)
 
 ### Deprecated
 

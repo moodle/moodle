@@ -2,6 +2,12 @@
 
 ## 6.0dev
 
+### Changed
+
+- When using the `date` filter type with the range operator, both `to` and `from` dates are always inclusive
+
+  For more information see [MDL-89542](https://tracker.moodle.org/browse/MDL-89542)
+
 ### Removed
 
 - The implementation of the following deprecated column formatter methods has been removed:

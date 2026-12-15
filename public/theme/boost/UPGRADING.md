@@ -10,6 +10,9 @@
 - The contents of the top navbar are now capped at `$navbar-content-maxwidth` (1440px by default) and centred, while the navbar background and bottom border still span the full window. The cap applies to the new `.navbar-content` class on the navbar's inner container in the `theme_boost/navbar` and `theme_boost/navbar-secure` templates. Child themes can set `$navbar-content-maxwidth: none` to restore the full-width layout.
 
   For more information see [MDL-89293](https://tracker.moodle.org/browse/MDL-89293)
+- The course index drawer can now be resized by dragging or keyboard between 285px and 640px, with the chosen width stored in the drawer-index-width user preference. The effective width is exposed as the --drawer-index-width-effective CSS custom property: themes overriding $drawer-left-width keep working (it remains the default), but styles hardcoding the 285px drawer width should switch to var(--drawer-index-width-effective). The theme_boost/drawer template gained an optional drawerextracontent block.
+
+  For more information see [MDL-89342](https://tracker.moodle.org/browse/MDL-89342)
 - Styles previously referring to the `$primary-light-background` variable should now instead use `var(--#{$prefix}primary-light-bg)`, ensuring the layout is responsive to the current page colour mode (e.g. dark mode)
 
   For more information see [MDL-90665](https://tracker.moodle.org/browse/MDL-90665)
@@ -31,6 +34,9 @@
 - The top navbar is now 64px tall instead of 60px. The `$navbar-height` SCSS variable and the `--navbar-height` custom property reflect the new value, so anything positioned from them follows automatically. Themes or plugins that hardcode the old 60px offset need updating.
 
   For more information see [MDL-89293](https://tracker.moodle.org/browse/MDL-89293)
+- The course index drawer heading in `theme_boost/courseindexdrawerheading` is now rendered as an `<h2 id="courseindexdrawerheading">` element instead of a `<div>`. Themes or custom styles targeting `div#courseindexdrawerheading` should be updated to `#courseindexdrawerheading`.
+
+  For more information see [MDL-89762](https://tracker.moodle.org/browse/MDL-89762)
 - The focus rings built from Bootstrap's focus variables now follow the colour mode. To do that, `scss/bootstrap.scss` sets `$input-btn-focus-color` to `var(--#{$prefix}focus-ring-color)` and builds `$focus-ring-box-shadow` from the same custom property, for every preset. `$input-btn-focus-color` is therefore no longer a Sass colour. Themes and presets that pass it to a colour function such as `mix()`, `tint-color()` or `lighten()` will fail to compile, and those that pass it to `rgba()` will compile to a value browsers ignore, so their focus ring disappears. Use `$focus-ring-color`, which is still a colour, in those places instead.
 
   For more information see [MDL-89920](https://tracker.moodle.org/browse/MDL-89920)

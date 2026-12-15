@@ -58,6 +58,12 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
   This provides full compatibility with the `\moodle_database` object and is injectable at any point in the Moodle instantiation.
 
   For more information see [MDL-90234](https://tracker.moodle.org/browse/MDL-90234)
+- REST API 422 and 409 problem responses can now report field-level errors. Throw `\core\exception\unprocessable_entity_exception` or `\core\exception\conflict_exception` with entries built by `\core\exception\field_errors_exception::error()`, and each entry is returned in the `errors` member with a JSON Pointer to the field.
+
+  For more information see [MDL-90240](https://tracker.moodle.org/browse/MDL-90240)
+- A REST API `\core\router\schema\objects\scalar_type` now accepts an `enum` of allowed values, and a `nullable` option which sets whether null is valid. When `nullable` is not set, a value which is not required is nullable. A `schema_object` lists its required scalar properties in the OpenAPI description.
+
+  For more information see [MDL-90240](https://tracker.moodle.org/browse/MDL-90240)
 
 #### Changed
 
@@ -67,6 +73,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - The `core/help_icon` template now renders a `<button>` element instead of an `<a role="button">`, and the help button is named by an `aria-label` carrying the specific "Help with <name>" text rather than a generic "Help". Callers that build the template context by hand rather than through `help_icon::export_for_template()` should supply an `alt` value so that the name says what the help is for; those that do not fall back to a generic name. The icon inside it no longer carries `alt` or `title` attributes, so it is not announced separately and no longer shows a hover tooltip. Code that targets the help button as a link, such as `querySelector('a')` over rendered help icon markup, or CSS matching `a.help-icon`, must target the `.help-icon` element itself instead.
 
   For more information see [MDL-63567](https://tracker.moodle.org/browse/MDL-63567)
+- The `core/chart` template now renders the "Show chart data" toggle as a `<button>` instead of a link with `role="button"`. Its `aria-expanded` attribute moved from `.chart-table-data` to the button, and `.chart-table-data` no longer has `role="complementary"`. When a chart has a data table, `.chart-image` now has `aria-hidden="true"` instead of `role="presentation"` and `aria-describedby`. Update Behat steps that use `"Show chart data" "link"`, CSS or JavaScript that targets `.chart-table-expand a`, and theme overrides of `core/chart`.
+
+  For more information see [MDL-66352](https://tracker.moodle.org/browse/MDL-66352)
 - Admin settings now dispatch the `core\hook\admin_setting_notification` hook when rendering each setting row. Plugins can implement a listener for this hook to add custom `\core\output\notification` messages (info, warning, success, or error).
 
   For more information see [MDL-87756](https://tracker.moodle.org/browse/MDL-87756)
@@ -102,6 +111,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - Cookie-authenticated REST API POST, PUT, PATCH and DELETE requests must include the current session key in the X-Moodle-Sesskey header. Missing or invalid keys receive HTTP 403. Each state-changing subrequest in a batch must include its own header. The @moodle/lms/core/fetch module supplies this header automatically. API key and OAuth2 authentication do not require it. Anonymous requests without a session cookie do not require a session key.
 
   For more information see [MDL-90728](https://tracker.moodle.org/browse/MDL-90728)
+- Chart data tables built by `core/chart_output_htmltable` now put the header row in a `<thead>` and the data rows in a `<tbody>`. The first header cell, which was an empty `<td>`, is now a `<th scope="col">` naming the label column. Update CSS or JavaScript that relies on the old structure, such as `.chart-output-htmltable tr:first-child td`.
+
+  For more information see [MDL-90835](https://tracker.moodle.org/browse/MDL-90835)
 
 #### Deprecated
 
@@ -187,6 +199,12 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### core_course
 
+#### Added
+
+- The `core_course/learningoutcomes` template has a new optional `recommendedalert` context variable, holding the rendered HTML of the reminder to meet the recommended number of learning outcomes. Themes that override this template should output it with `{{{recommendedalert}}}`, otherwise the reminder is not shown.
+
+  For more information see [MDL-90514](https://tracker.moodle.org/browse/MDL-90514)
+
 #### Changed
 
 - In the `dates` context of `core_courseformat/local/content/cm/activity`, `activitydates` is now the rendered dates component instead of a list of dates. Likewise, the `activitydates` context of the activity header now provides `hasdates` and the rendered `activitydates` component.
@@ -242,6 +260,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - The `bulkEnable` mutation in `core_courseformat/local/courseeditor/mutations` is now asynchronous and always returns a Promise, as it announces to screen readers when bulk editing is turned on or off. Code that calls it directly, or overrides it and calls the parent, should await the result.
 
   For more information see [MDL-89322](https://tracker.moodle.org/browse/MDL-89322)
+- The `<nav id="courseindex">` navigation landmark in `core_courseformat/local/courseindex/drawer` now sets `aria-label` using the `courseindex` language string from `core_courseformat`. Themes that override this template should make the same change so the navigation landmark has an accessible name.
+
+  For more information see [MDL-89762](https://tracker.moodle.org/browse/MDL-89762)
 - The activity action menu no longer offers the availability and group mode items when the activity card already shows an editable control for them. The new `is_editable_on_card()` method in `core_courseformat\output\local\content\cm\visibility` and `core_courseformat\output\local\content\cm\groupmode` decides this. Formats that change when those card controls are shown must override `is_editable_on_card()` as well, so the setting can still be changed from the menu.
 
   For more information see [MDL-90163](https://tracker.moodle.org/browse/MDL-90163)
@@ -272,6 +293,12 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
   For more information see [MDL-89410](https://tracker.moodle.org/browse/MDL-89410)
 
 ### core_reportbuilder
+
+#### Changed
+
+- When using the `date` filter type with the range operator, both `to` and `from` dates are always inclusive
+
+  For more information see [MDL-89542](https://tracker.moodle.org/browse/MDL-89542)
 
 #### Removed
 
@@ -325,6 +352,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - A new hook, \core_user\hook\before_deletion_confirmation_html_generation, has been added to allow plugins to extend user deletion confirmation messaging. The hook is dispatched by \core\user::get_deletion_confirmation_text(). Plugins can append HTML to the confirmation dialog by registering a callback in db/hooks.php and calling $hook->add_html($html).
 
   For more information see [MDL-62843](https://tracker.moodle.org/browse/MDL-62843)
+- A new `POST /user/users` REST endpoint creates a user.
+
+  For more information see [MDL-90240](https://tracker.moodle.org/browse/MDL-90240)
 
 ### auth_ldap
 
@@ -372,9 +402,21 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - Added the REST API route `GET /api/rest/v2/mod_forum/forums/{forumId}/discussions` to get the discussions of a forum, with the `sortOrder`, `sortDirection`, `page`, `perPage` and `groupId` query parameters. The route is protected by the new `mod_forum:discussion:read` scope.
 
   For more information see [MDL-90406](https://tracker.moodle.org/browse/MDL-90406)
+- The `mod_forum_set_forum_subscription` and `mod_forum_set_forum_tracking` functions now include `capabilities.selfenrol` in their responses.
+
+  For more information see [MDL-90421](https://tracker.moodle.org/browse/MDL-90421)
 - Added the REST API route `PATCH /api/rest/v2/mod_forum/discussions/{discussionId}` with the body `{"read": true}` to mark all unread posts of a discussion as read for the current user in both automatic and manual read-tracking modes. The route is protected by the new `mod_forum:discussion:read` and `mod_forum:discussion:write` scopes.
 
   For more information see [MDL-90427](https://tracker.moodle.org/browse/MDL-90427)
+
+#### Changed
+
+- The `data-content="forum-post"` container in the `mod_forum/forum_discussion_post` and `mod_forum/forum_discussion_nested_v2_first_post` templates no longer has an `aria-label`. The enclosing article retains its accessible name through `aria-labelledby`. Behat steps that locate the whole post using an XPath such as `//div[@aria-label='Subject by Author']` should use the `mod_forum > Post` selector. In the standard layout, that XPath can still match the post actions menu. The named selector accepts the exact subject or the post label, for example `And I click on "Edit" "link" in the "Post subject by Student 1" "mod_forum > Post"`.
+
+  For more information see [MDL-90150](https://tracker.moodle.org/browse/MDL-90150)
+- The `GET /api/rest/v2/mod_forum/forums/{forumId}/discussions` REST API route now filters the discussions by group when the forum is in group mode. When `groupId` is not given, the current group of the user in the activity is used, and a `groupId` of 0 requests all participants. A `groupId` the user cannot access, or 0 when the user cannot see all participants, is rejected, unlike `mod_forum_get_groups_from_groupid()`, which uses the given group as it is. The response now includes `groups.current` and `groups.options` when the forum is in group mode.
+
+  For more information see [MDL-90423](https://tracker.moodle.org/browse/MDL-90423)
 
 #### Deprecated
 
@@ -395,6 +437,14 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
   For more information see [MDL-90067](https://tracker.moodle.org/browse/MDL-90067)
 
+### qtype_multichoice
+
+#### Added
+
+- A new `qtype_multichoice > Answer option` Behat named selector finds the radio or checkbox of an answer by its accessible name, for example `the focused element is "One" "qtype_multichoice > Answer option"`. The core `field` selector cannot find these inputs, because they are named by `aria-labelledby`, not by a label element.
+
+  For more information see [MDL-89285](https://tracker.moodle.org/browse/MDL-89285)
+
 ### smsgateway_aws
 
 #### Changed
@@ -413,6 +463,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - The contents of the top navbar are now capped at `$navbar-content-maxwidth` (1440px by default) and centred, while the navbar background and bottom border still span the full window. The cap applies to the new `.navbar-content` class on the navbar's inner container in the `theme_boost/navbar` and `theme_boost/navbar-secure` templates. Child themes can set `$navbar-content-maxwidth: none` to restore the full-width layout.
 
   For more information see [MDL-89293](https://tracker.moodle.org/browse/MDL-89293)
+- The course index drawer can now be resized by dragging or keyboard between 285px and 640px, with the chosen width stored in the drawer-index-width user preference. The effective width is exposed as the --drawer-index-width-effective CSS custom property: themes overriding $drawer-left-width keep working (it remains the default), but styles hardcoding the 285px drawer width should switch to var(--drawer-index-width-effective). The theme_boost/drawer template gained an optional drawerextracontent block.
+
+  For more information see [MDL-89342](https://tracker.moodle.org/browse/MDL-89342)
 - Styles previously referring to the `$primary-light-background` variable should now instead use `var(--#{$prefix}primary-light-bg)`, ensuring the layout is responsive to the current page colour mode (e.g. dark mode)
 
   For more information see [MDL-90665](https://tracker.moodle.org/browse/MDL-90665)
@@ -434,6 +487,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - The top navbar is now 64px tall instead of 60px. The `$navbar-height` SCSS variable and the `--navbar-height` custom property reflect the new value, so anything positioned from them follows automatically. Themes or plugins that hardcode the old 60px offset need updating.
 
   For more information see [MDL-89293](https://tracker.moodle.org/browse/MDL-89293)
+- The course index drawer heading in `theme_boost/courseindexdrawerheading` is now rendered as an `<h2 id="courseindexdrawerheading">` element instead of a `<div>`. Themes or custom styles targeting `div#courseindexdrawerheading` should be updated to `#courseindexdrawerheading`.
+
+  For more information see [MDL-89762](https://tracker.moodle.org/browse/MDL-89762)
 - The focus rings built from Bootstrap's focus variables now follow the colour mode. To do that, `scss/bootstrap.scss` sets `$input-btn-focus-color` to `var(--#{$prefix}focus-ring-color)` and builds `$focus-ring-box-shadow` from the same custom property, for every preset. `$input-btn-focus-color` is therefore no longer a Sass colour. Themes and presets that pass it to a colour function such as `mix()`, `tint-color()` or `lighten()` will fail to compile, and those that pass it to `rgba()` will compile to a value browsers ignore, so their focus ring disappears. Use `$focus-ring-color`, which is still a colour, in those places instead.
 
   For more information see [MDL-89920](https://tracker.moodle.org/browse/MDL-89920)
